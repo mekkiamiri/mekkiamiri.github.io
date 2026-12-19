@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { formatDate } from "../posts";
+
+interface Props {
+  posts: CollectionEntry<"blog">[];
+}
+
+const { posts } = Astro.props;
+---
+<ul class="post-list">
+  {posts.map((post) => (
+    <li lang={post.data.lang}>
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, post.data.lang)}</time>
+      <a href={`/blog/${post.id}/`}>{post.data.title}</a>
+      <p>{post.data.description}</p>
+    </li>
+  ))}
+</ul>

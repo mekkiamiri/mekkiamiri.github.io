@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+import PostList from "../components/PostList.astro";
+import { publishedPosts } from "../posts";
+import { SITE } from "../site";
+
+const posts = await publishedPosts();
+---
+<Base>
+  <section class="intro">
+    <h1>{SITE.title}</h1>
+    <p>{SITE.description}</p>
+  </section>
+  <h2 class="section-title">Articles</h2>
+  {posts.length ? <PostList posts={posts} /> : <p>Premier article bientôt.</p>}
+</Base>
