@@ -1,6 +1,7 @@
 # Blog de Mekki Amiri
 
 - Astro statique, sans JavaScript côté client par défaut. Articles dans `src/content/blog/` (Markdown ou MDX), frontmatter : `title`, `description`, `date`, `tags`, `lang` (`fr` par défaut, `en` possible), `draft`.
+- Les marques `**[mesuré]**`, `**[sourcé]**` et `**[avis]**` d'un article sont rendues en étiquettes par `src/plugins/preuves.mjs` (plugin hast de Sätteri), qui enveloppe aussi chaque tableau dans un bloc défilable.
 - Vérifier avant chaque commit : `npm run build` et `npm run verif:registre`. Après un `npm install`, lancer `npm run lock:public`.
 - Code sans commentaire.
 - Lire `LEARNINGS.md` en début de session et y noter chaque correction demandée ; noter dans `IMPOSSIBLE.md` les tâches non terminées.

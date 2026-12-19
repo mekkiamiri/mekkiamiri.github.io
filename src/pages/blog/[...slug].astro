@@ -1,7 +1,7 @@
 ---
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { formatDate, publishedPosts } from "../../posts";
+import { formatDate, publishedPosts, readingTime, typo } from "../../posts";
 
 export async function getStaticPaths() {
   const posts = await publishedPosts();
@@ -9,26 +9,38 @@ export async function getStaticPaths() {
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 const { title, description, date, updated, tags, lang } = post.data;
+const sommaire = headings.filter((h) => h.depth === 2);
 ---
 <Base title={title} description={description} lang={lang} type="article">
   <article class="post">
-    <header>
-      <h1>{title}</h1>
-      <p class="meta">
-        <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>
-        {updated && <> · mis à jour le <time datetime={updated.toISOString()}>{formatDate(updated, lang)}</time></>}
+    <header class="post-header">
+      <p class="post-meta">
+        <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>, {readingTime(post)}
+        {updated && <>, mis à jour le <time datetime={updated.toISOString()}>{formatDate(updated, lang)}</time></>}
       </p>
+      <h1>{typo(title)}</h1>
+      <p class="post-lede">{typo(description)}</p>
       {tags.length > 0 && (
-        <ul class="tags" aria-label="Tags">
+        <ul class="tags" aria-label="Sujets">
           {tags.map((tag) => <li>{tag}</li>)}
         </ul>
       )}
     </header>
+    {sommaire.length > 2 && (
+      <nav class="sommaire" aria-labelledby="titre-sommaire">
+        <details open>
+          <summary id="titre-sommaire">Sommaire</summary>
+          <ol>
+            {sommaire.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
+          </ol>
+        </details>
+      </nav>
+    )}
     <div class="prose">
       <Content />
     </div>
   </article>
-  <p class="back"><a href="/">← Tous les articles</a></p>
+  <p class="back"><a href="/">Tous les articles</a></p>
 </Base>

@@ -1,16 +1,29 @@
 ---
 import Base from "../layouts/Base.astro";
 import PostList from "../components/PostList.astro";
+import Legende from "../components/Legende.astro";
 import { publishedPosts } from "../posts";
-import { SITE } from "../site";
 
 const posts = await publishedPosts();
 ---
 <Base>
-  <section class="intro">
-    <h1>{SITE.title}</h1>
-    <p>{SITE.description}</p>
+  <section class="hero" aria-labelledby="titre-accueil">
+    <h1 id="titre-accueil">Java, MCP et agents&nbsp;: mesurés avant d’être affirmés.</h1>
+    <p class="hero-lede">
+      Architecture logicielle et craft pour développeurs, architectes et tech leads. Chaque affirmation
+      porte l’une de ces trois marques.
+    </p>
+    <Legende />
   </section>
-  <h2 class="section-title">Articles</h2>
-  {posts.length ? <PostList posts={posts} /> : <p>Premier article bientôt.</p>}
+  <section class="articles" aria-labelledby="titre-articles">
+    <h2 id="titre-articles">Articles</h2>
+    {posts.length ? (
+      <PostList posts={posts} />
+    ) : (
+      <div class="vide">
+        <p class="vide-titre">Premier article bientôt.</p>
+        <p>Pour le recevoir à sa sortie, abonnez-vous au <a href="/rss.xml">flux RSS</a>.</p>
+      </div>
+    )}
+  </section>
 </Base>

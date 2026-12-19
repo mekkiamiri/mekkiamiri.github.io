@@ -2,6 +2,9 @@
 import Base from "../layouts/Base.astro";
 ---
 <Base title="Page introuvable">
-  <h1>Page introuvable</h1>
-  <p>Cette page n'existe pas ou a changé d'adresse. <a href="/">Retour aux articles</a>.</p>
+  <article class="page prose">
+    <h1>Page introuvable</h1>
+    <p class="page-lede">Cette adresse ne mène à aucune page. Elle a peut-être changé.</p>
+    <p><a href="/">Voir tous les articles</a></p>
+  </article>
 </Base>
