@@ -93,4 +93,4 @@ Le contrat dit **ce qui** a changé. Le test de choix dit **si le modèle choisi
 - Le TDD n'est pas en cause. Ce sont nos outils de test, pensés pour du code, qui doivent s'adapter.
 - Une suite de crafter pour un serveur MCP : unitaires, acceptation, mutation, plus un contrat figé, un test de choix d'outil en replay en PR, et un e2e avec un vrai modèle la nuit.
 
-J'en ferai le sujet d'un talk : « Crafters, le TDD à l'heure de MCP ». Le code, les mesures et les protocoles sont dans [le dépôt de démo](https://github.com/mekkiamiri/mcp-tdd-spring-ai).
+Le code, les mesures et les protocoles sont dans [le dépôt de démo](https://github.com/mekkiamiri/mcp-tdd-spring-ai).
