@@ -1,7 +1,7 @@
 export const SITE = {
   title: "Mekki Amiri",
-  description: "Expert et référent IA pour les développeurs : agents, serveurs MCP et backends en Java Spring Boot, frontends Next.js. Des mesures plutôt que des opinions.",
+  description: "AI expert and go-to person for developers: agents, MCP servers and backends in Java Spring Boot, Next.js frontends. Measurements rather than opinions.",
   author: "Mekki Amiri",
-  lang: "fr",
+  lang: "en",
   github: "https://github.com/mekkiamiri",
 };

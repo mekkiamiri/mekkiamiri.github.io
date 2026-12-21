@@ -1,4 +1,4 @@
-const NIVEAUX = { "mesuré": "mesure", "sourcé": "source", "avis": "avis" };
+const NIVEAUX = { measured: "mesure", sourced: "source", opinion: "avis" };
 
 export const preuves = {
   name: "preuves",
@@ -9,7 +9,7 @@ export const preuves = {
     {
       filter: ["strong"],
       visit(node, ctx) {
-        const trouve = ctx.textContent(node).trim().match(/^\[(mesuré|sourcé|avis)\]$/);
+        const trouve = ctx.textContent(node).trim().match(/^\[(measured|sourced|opinion)\]$/);
         if (!trouve) return;
         ctx.replaceNode(node, {
           type: "element",
@@ -30,7 +30,7 @@ export const preuves = {
             className: ["tableau"],
             tabIndex: 0,
             role: "region",
-            ariaLabel: `Tableau ${ctx.data.tableaux}, défilable horizontalement`,
+            ariaLabel: `Table ${ctx.data.tableaux}, scrolls horizontally`,
           },
           children: [],
         });

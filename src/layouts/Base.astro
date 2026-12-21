@@ -37,15 +37,15 @@ const current = Astro.url.pathname;
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
-    <a class="skip" href="#contenu">Aller au contenu</a>
+    <a class="skip" href="#contenu">Skip to content</a>
     <header class="site-header">
       <a class="brand" href="/" aria-current={current === "/" ? "page" : undefined}>
         <span class="brand-mark" aria-hidden="true">M</span>
         <span>{SITE.title}</span>
       </a>
-      <nav aria-label="Navigation principale">
+      <nav aria-label="Main navigation">
         <a href="/" aria-current={current === "/" ? "page" : undefined}>Articles</a>
-        <a href="/a-propos/" aria-current={current === "/a-propos/" ? "page" : undefined}>À propos</a>
+        <a href="/about/" aria-current={current === "/about/" ? "page" : undefined}>About</a>
         <a href={SITE.github} rel="me">GitHub</a>
         <a href="/rss.xml">RSS</a>
       </nav>
@@ -54,10 +54,10 @@ const current = Astro.url.pathname;
       <slot />
     </main>
     <footer class="site-footer">
-      <p>Écrit et mesuré par {SITE.author}, {new Date().getFullYear()}.</p>
+      <p>Written and measured by {SITE.author}, {new Date().getFullYear()}.</p>
       <p>
         <a href={SITE.github} rel="me">github.com/mekkiamiri</a>
-        <a href="/rss.xml">Flux RSS</a>
+        <a href="/rss.xml">RSS feed</a>
       </p>
     </footer>
   </body>

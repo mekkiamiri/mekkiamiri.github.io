@@ -5,8 +5,8 @@ export async function publishedPosts() {
   return posts.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }
 
-export function formatDate(date: Date, lang = "fr") {
-  return date.toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", {
+export function formatDate(date: Date, lang = "en") {
+  return date.toLocaleDateString(lang === "fr" ? "fr-FR" : "en-US", {
     day: "numeric",
     month: "long",
     year: "numeric",
@@ -17,7 +17,7 @@ export function formatDate(date: Date, lang = "fr") {
 export function readingTime(post: CollectionEntry<"blog">) {
   const words = (post.body ?? "").split(/\s+/).filter(Boolean).length;
   const minutes = Math.max(1, Math.round(words / 220));
-  return post.data.lang === "en" ? `${minutes} min read` : `${minutes} min de lecture`;
+  return post.data.lang === "fr" ? `${minutes} min de lecture` : `${minutes} min read`;
 }
 
 export function typo(text: string) {

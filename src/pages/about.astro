@@ -1,0 +1,42 @@
+---
+import Base from "../layouts/Base.astro";
+import Legende from "../components/Legende.astro";
+import { SITE } from "../site";
+---
+<Base title="About" description="AI expert and go-to person for developers, Tech Lead and architect: agents, MCP servers and backends in Java Spring Boot.">
+  <article class="page prose">
+    <h1>About</h1>
+    <p class="page-lede">
+      I am Mekki Amiri, AI expert and go-to person for developers, Tech Lead and software architect,
+      with eighteen years of craft behind me.
+    </p>
+    <p>
+      My ground is craft: DDD to split a domain, TDD and BDD to move forward without breaking things,
+      code review to share knowledge.
+    </p>
+    <h2>My stack</h2>
+    <ul>
+      <li><strong>Agents, MCP servers and backends</strong>: Java and Spring Boot, with Spring AI and LangGraph4j, on GraalVM.</li>
+      <li><strong>Frontend</strong>: Next.js.</li>
+    </ul>
+    <h2>Open source</h2>
+    <p>
+      I contribute to LangGraph4j, Spring AI, ADK Java and AG-UI. Today I also contribute
+      in Rust, Python and JavaScript, notably to the MCP SDKs. I published
+      <a href="https://github.com/mekkiamiri/mcp-tool-choice-test">mcp-tool-choice-test</a>, a JUnit 5
+      extension that checks the model always picks the right MCP tool.
+    </p>
+    <h2>The rule of this blog</h2>
+    <p>
+      I prefer a measurement to a belief, even when the measurement goes against my attachment to Java.
+      A claim rests on a bench that actually ran or on a dated source; the rest is an opinion,
+      and it is marked as such.
+    </p>
+    <Legende />
+    <h2>Find me</h2>
+    <ul class="liens">
+      <li><a href={SITE.github} rel="me">github.com/mekkiamiri</a>, the code of the benches and demos.</li>
+      <li><a href="/rss.xml">The RSS feed</a>, to get new articles.</li>
+    </ul>
+  </article>
+</Base>

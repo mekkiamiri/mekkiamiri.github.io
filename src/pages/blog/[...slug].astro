@@ -18,12 +18,12 @@ const sommaire = headings.filter((h) => h.depth === 2);
     <header class="post-header">
       <p class="post-meta">
         <time datetime={date.toISOString()}>{formatDate(date, lang)}</time>, {readingTime(post)}
-        {updated && <>, mis à jour le <time datetime={updated.toISOString()}>{formatDate(updated, lang)}</time></>}
+        {updated && <>, updated <time datetime={updated.toISOString()}>{formatDate(updated, lang)}</time></>}
       </p>
       <h1>{typo(title)}</h1>
       <p class="post-lede">{typo(description)}</p>
       {tags.length > 0 && (
-        <ul class="tags" aria-label="Sujets">
+        <ul class="tags" aria-label="Topics">
           {tags.map((tag) => <li>{tag}</li>)}
         </ul>
       )}
@@ -31,7 +31,7 @@ const sommaire = headings.filter((h) => h.depth === 2);
     {sommaire.length > 2 && (
       <nav class="sommaire" aria-labelledby="titre-sommaire">
         <details open>
-          <summary id="titre-sommaire">Sommaire</summary>
+          <summary id="titre-sommaire">Contents</summary>
           <ol>
             {sommaire.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}
           </ol>
@@ -42,5 +42,5 @@ const sommaire = headings.filter((h) => h.depth === 2);
       <Content />
     </div>
   </article>
-  <p class="back"><a href="/">Tous les articles</a></p>
+  <p class="back"><a href="/">All articles</a></p>
 </Base>
