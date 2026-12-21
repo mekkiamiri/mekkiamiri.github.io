@@ -4,7 +4,7 @@ description: "Un serveur MCP Spring AI couvert par des tests unitaires, d'accept
 date: 2026-12-21
 tags: ["MCP", "TDD", "Spring AI", "Java", "craft", "tests"]
 lang: fr
-draft: true
+draft: false
 ---
 
 Je développe un serveur MCP comme n'importe quel backend : en TDD, avec une suite de tests complète. Un jour, je change une seule phrase dans la description d'un outil. Le code Java ne bouge pas. Tous mes tests restent verts. Et l'agent qui utilise mon serveur arrête de rembourser les supporters.
