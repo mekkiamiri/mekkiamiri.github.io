@@ -87,6 +87,19 @@ class ClubToolChoiceTest {
 
 The contract says **what** changed. The choice test says **whether the model chooses differently**.
 
+**Update, December 27, 2026:** the tool is now on Maven Central. In a Spring AI project, one dependency gives you both tests:
+
+```xml
+<dependency>
+  <groupId>io.github.mekkiamiri</groupId>
+  <artifactId>mcp-tool-choice-test-spring</artifactId>
+  <version>0.1.1</version>
+  <scope>test</scope>
+</dependency>
+```
+
+For a Java project without Spring, see [which module to use](https://github.com/mekkiamiri/mcp-tool-choice-test#install-with-maven).
+
 ## What I take away
 
 - An MCP tool description behaves like code: it changes the behaviour of the system. That is my conclusion, not a sentence from the spec. **[opinion]**
