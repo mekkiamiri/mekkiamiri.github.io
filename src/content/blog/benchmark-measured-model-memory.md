@@ -1,10 +1,10 @@
 ---
 title: "My legacy code benchmark was mostly measuring the model's memory"
 description: "Thirty questions on Apache Roller, an agent with grep, 95 to 100% correct. Then I took the tools away, and the model still answered 70 to 85% of the main set. The control to run before you compare an agent with a RAG or a code graph."
-date: 2027-01-11
+date: 2026-12-29
 tags: ["agents", "benchmark", "legacy", "Java", "RAG", "measurement"]
 lang: en
-draft: true
+draft: false
 ---
 
 Someone offers you a RAG or a code graph so that an agent "understands" your legacy code. To know what the tool adds, you need a baseline: the agent alone. I built that baseline on an open source project. The score was excellent, and it told me almost nothing.
@@ -54,4 +54,4 @@ For one question, my reference said that a plugin existed without being enabled.
 
 One project, one model, ten hard questions that I wrote after seeing the first scores. The control has two runs per set, not three: a network cut stopped the first launch. And I measured no context tool here: this article says nothing about what a RAG or a graph would add.
 
-The questions, the runs of the agent and the keyword scoring are in [legacy-context-bench](https://github.com/mekkiamiri/legacy-context-bench).
+The questions, the runs of the agent and the keyword scoring are in [legacy-context-bench](https://github.com/mekkiamiri/legacy-context-bench). The runs of the no-tools control and of the judge are not in the repository yet: until they are, those figures rest on my word.

@@ -1,7 +1,7 @@
 ---
 title: "Spring AI: your @Tool methods can change order at startup, so sort them"
-description: "Thirty JVM starts of the same jar, two different tool orders, and a prompt cache written again instead of read. How to see it, reproduce it in a test and fix it with a sort by name."
-date: 2027-01-18
+description: "On one machine, thirty JVM starts of the same jar gave two tool orders, and the prompt cache was written again instead of read. On another, ninety starts gave one. Why a sort by name is still the right fix, and the test that keeps it."
+date: 2027-01-11
 tags: ["Spring AI", "Java", "cache", "agents", "tests"]
 lang: en
 draft: true
@@ -15,7 +15,11 @@ It matters because a prompt cache only reads a prefix that is identical byte for
 
 `MethodToolCallbackProvider` builds the list with `ReflectionUtils.getDeclaredMethods` and does not sort it. The Javadoc of `Class#getDeclaredMethods` says that the array is not in any particular order. **[sourced]**
 
-On my bench, with Spring AI 2.1.0 and 10 tools, I started the same jar 30 times: 2 orders, 24 starts with one and 6 with the other. Neither is the order of the source file. The native binary gave a single order over 30 starts, but a third one. **[measured]**
+On my bench, with Spring AI 2.1.0, 10 tools and GraalVM CE 25.0.5, I started the same jar 30 times: 2 orders, 24 starts with one and 6 with the other. Neither is the order of the source file. The native binary gave a single order over 30 starts, but a third one. **[measured]**
+
+Then I tried to prove myself wrong on another machine: Temurin 25.0.5.1 on a Mac, another class with 10 tools, 90 separate starts, 30 of them without the shared class archive. One order, every time, and it was the order of the source file. **[measured]** I changed the JVM, the machine and the class at once, so I cannot say which one matters.
+
+That is the trap: your laptop can show a stable order for months, and the Javadoc still promises you nothing.
 
 ## What the cache sees
 
@@ -48,7 +52,7 @@ void several_jvm_starts_give_the_same_sorted_order() throws Exception {
 }
 ```
 
-Before the fix, with 8 starts, this test was red: 2 orders, none sorted. **[measured]** It needs no network and no model, so it runs in CI.
+Before the fix, with 8 starts on the first bench, this test was red: 2 orders, none sorted. **[measured]** On a machine where the order is stable, the second assertion still catches a missing sort, unless the source file happens to be in alphabetical order. It needs no network and no model, so it runs in CI.
 
 ## Fix it with a sort
 
@@ -72,13 +76,13 @@ public final class SortedTools implements ToolCallbackProvider {
 }
 ```
 
-With it, the test is green. **[measured]**
+With it, the test is green. On the second machine too, 30 starts out of 30 gave the sorted order. **[measured]**
 
 ## What I did not prove
 
 The sort gives one order, so one fingerprint. That new JVMs then read the cache follows from the byte-for-byte rule; I did not manage to measure it end to end. I tried through an MCP server and a command-line client, but that client does not pass the order on as it is, so the result says nothing.
 
-One model, one workstation, starts one after the other. And one call read nothing although the fingerprints were equal, which I cannot explain: compare fingerprints, not a single "0 read".
+For the cache figures: one model, one workstation, starts one after the other. And one call read nothing although the fingerprints were equal, which I cannot explain: compare fingerprints, not a single "0 read".
 
 ## What to do on Monday
 

@@ -1,7 +1,7 @@
 ---
 title: "\"Forget my phone number\": what a Spring AI session really keeps"
 description: "Spring AI 2.1 replaces ChatMemory with an append-only session. The model stops repeating the number, the summaries drop it, and it is still in the log. The test to add before you call the migration done."
-date: 2027-01-25
+date: 2027-01-18
 tags: ["Spring AI", "memory", "agents", "privacy", "tests", "Java"]
 lang: en
 draft: true
