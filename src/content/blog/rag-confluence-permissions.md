@@ -1,15 +1,19 @@
 ---
 title: "My RAG index showed Bob a page Confluence refused him"
 description: "An index filled by a service account copies the pages, not the inherited permissions. A differential test, source against index, catches it: red, then green. Measured on a fake Confluence, the cause in the loader, and when an agent that reads the source is enough."
-date: 2026-12-21
+date: 2027-01-04
 tags: ["RAG", "MCP", "Confluence", "Java", "tests", "architecture"]
 lang: en
 draft: true
 ---
 
-"Should we build a RAG?" I get the question every month, for the company Confluence, for legacy code, for a team's notes. Since agents can search on their own, with grep or an MCP server, a second question follows: do we still need to copy the documents into an index?
+"Should we build a RAG?" The question keeps coming back, for the company Confluence, for legacy code, for a team's notes. Since agents can search on their own, with grep or an MCP server, a second question follows: do we still need to copy the documents into an index?
 
 This article does not give the whole answer. It shows a single case, measured: an index that returns to Bob a page Confluence refuses him, and the test that catches it before production. The code and the results are in [the demo repository](https://github.com/mekkiamiri/rag-confluence-demo).
+
+## Two words first
+
+MCP is not a search: it is a plug that connects a tool to an agent. Behind it, the search can use words or meaning. The real difference is elsewhere: an index searches a **copy** prepared ahead of time, an agent that reads Confluence through MCP reads the **source**.
 
 ## The setting
 
@@ -119,7 +123,7 @@ Reading at the source is enough when:
 
 ## When an index is worth the cost
 
-Vendors contradict each other. The team behind a coding agent CLI left its index for agentic search, a decision made "mostly vibes", by its own admission. Cursor measures 12.5% more correct answers on average by adding semantic search to grep, on an internal bench. **[sourced]** On SWE-QA, a semantic search answers correctly 65.2% of the time against 46.2% for a grep sub-agent (arXiv 2608.01507): there, the index wins. **[sourced]**
+Vendors contradict each other. The team behind a coding agent CLI left its index for agentic search, a decision made "mostly vibes", by its own admission. Cursor measures 12.5% more correct answers on average by adding semantic search to grep, on an internal bench. **[sourced]** On SWE-QA, a semantic search answers correctly 65.2% of the time against 46.2% for a grep sub-agent (arXiv 2608.01507): there, the index wins. On 116 questions of LongMemEval, grep is generally more accurate than vector search (arXiv 2605.15184): there, it loses. **[sourced]**
 
 I draw three cases where an index pays off **[opinion]**:
 
@@ -131,7 +135,7 @@ And one rule whatever the index: it proposes candidates, the source rereads them
 
 ## What the demo does not prove
 
-Nothing is measured on a real Confluence: the Python loader is not run, its filter is replayed in Java from its code. The real delay of a permission removal remains to be measured on a real tenant. **[measured]**
+Nothing is measured on a real Confluence: the Python loader is not run, its filter is replayed in Java from its code. The real delay of a permission removal remains to be measured on a real tenant.
 
 ## What I take away
 
@@ -139,4 +143,4 @@ Nothing is measured on a real Confluence: the Python loader is not run, its filt
 - The move to copy is a test, not a tool: the index never returns to someone what the source refuses them. Set it up with a restricted page, its child page and a user outside the group.
 - Before indexing, ask which account the loader uses to read the source.
 
-This is part of the talk I am proposing to Devoxx France: "Votre agent sait chercher : faut-il encore un RAG ?" (Your agent can search: do you still need a RAG?). The fake Confluence, the tests and the script outputs are in [the demo repository](https://github.com/mekkiamiri/rag-confluence-demo).
+The fake Confluence, the tests and the script outputs are in [the demo repository](https://github.com/mekkiamiri/rag-confluence-demo).

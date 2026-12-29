@@ -1,6 +1,6 @@
 ---
 title: "48,000 tokens per turn before reading a single file: what really lowers an agent's bill"
-description: "Headroom, shunt-anywhere, LEARNINGS.md, Spring AI's prompt cache: token-saving recipes count tokens, not a bill. My benches on Java: what goes out on every turn, a plugin that never delegated in 30 runs, a tool description that broke the tool choice, a cache turned off by default and a counter 4.3 times too high."
+description: "Headroom, shunt-anywhere, LEARNINGS.md, Spring AI's prompt cache: token-saving recipes count tokens, not a bill. My benches on Java: what goes out on every turn, a plugin that never delegated in 30 runs, a tool description that broke the tool choice, a cache turned off by default and a token counter that must not be multiplied by the input price."
 date: 2026-12-29
 tags: ["agents", "tokens", "cost", "Spring AI", "MCP", "measurement"]
 lang: en
@@ -33,23 +33,24 @@ A turn is a round trip between the agent and the model. The model keeps nothing:
 
 On my workstation, a short question about the Spring Framework code: 4 turns, 191,300 input tokens, that is about 47,800 per turn. **[measured]** Across the 60 runs of the same bench, the median is 47,817 tokens per turn with Sonnet and 48,278 with Opus. **[measured]**
 
-Where do they come from? From my configuration: 32 plugins and 290 tools loaded, sent again on every turn, before any file is read. **[measured]** That is where I would look first: what goes out again on every turn, not what the agent reads once. For comparison, on the agent-skills chains of another bench, full reads of more than 350 lines weigh 0.9 to 6.7% of input tokens, at most. **[measured]**
+This is an average over all the turns of a run, targeted reads included. Where do they come from? Mostly from my configuration: 32 plugins and 290 tools loaded, sent again on every turn, before any file is read. **[measured]** That is where I would look first: what goes out again on every turn, not what the agent reads once. For comparison, on the agent-skills chains of another bench, full reads of more than 350 lines weigh 0.9 to 6.7% of input tokens, at most. **[measured]**
 
-Others have measured it at scale. According to TurnCost (arXiv 2610.15093), the number of turns explains 84% of the variance in a trajectory's cost, against 4% for the average observation size. **[sourced]** Quesma benchmarked a token reducer over 1,740 runs: the cost per task goes up by 1% with Claude Code and by 17% with OpenCode and DeepSeek. **[sourced]** Removing tokens does not lower the bill if the tool adds a turn. **[opinion]**
+Others have measured it at scale. According to TurnCost (arXiv 2610.15093), the number of turns explains 84% of the variance in the (log) cost of a trajectory, against 4% for the average observation size. **[sourced]** [Quesma](https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/) benchmarked RTK, a token reducer, over 1,740 runs. The average cost per task goes up by 1% with Claude Code, with no clear difference from zero, and by 17% with OpenCode and DeepSeek; the total bill moves by -5% and +5%. **[sourced]** Removing tokens does not lower the bill if the tool adds a turn. **[opinion]**
 
 ## The real bill comes from four fields
 
-A "token" counter adds up things that do not have the same price. The API returns four numbers per message: uncached input, cache read, cache write, output. A read costs 10% of the input price, a write 125%. **[sourced]**
+A "token" counter adds up things that do not have the same price. The API returns four numbers per message: uncached input, cache read, cache write, output. On Haiku 5.5, a read costs 10% of the input price and a 5-minute write 125%. On Opus 5.5 and Sonnet 5.5, a read costs only 5%: make the ratio a parameter. **[sourced]** ([price list](https://platform.claude.com/docs/en/about-claude/pricing), read on December 29, 2026)
 
 ```java
-double realInputCost(CallUsage u) {
+double realCost(CallUsage u) {
     return u.input()      * inputPerMillion / MILLION
          + u.cacheRead()  * inputPerMillion * 0.10 / MILLION
-         + u.cacheWrite() * inputPerMillion * 1.25 / MILLION;
+                 + u.cacheWrite() * inputPerMillion * 1.25 / MILLION
+         + u.output()     * outputPerMillion       / MILLION;
 }
 ```
 
-In this article, the real bill is this calculation, message by message, at the public price. Everything else follows from it.
+This is the version for Haiku 5.5. In this article, the real bill is this calculation, message by message, at the public price. Everything else follows from it.
 
 ## Workstation: shunt, zero delegations in 30 runs
 
@@ -69,7 +70,7 @@ Current models already stop reading the whole file when the question is precise.
 
 ## Workstation: Headroom, 1.2% on my workstation's counter
 
-Headroom sits between the agent and the model and compresses what the agent reads. Its package promises "Cut costs by 50-90%"; the table in its README gives 21 to 57% fewer tokens on four of the vendor's scenarios. **[sourced]** These are compressed tokens, not a bill, and not a full task.
+Headroom sits between the agent and the model and compresses what the agent reads. Its README gives 21 to 57% fewer input tokens on four of the vendor's scenarios. **[sourced]** These are compressed tokens, not a bill, and not a full task.
 
 The proxy has been running on my workstation since November. Its own counter **[measured]**:
 
@@ -115,9 +116,9 @@ On a scripted 20-turn conversation, with Haiku 5.5, predictions committed before
 
 Turning the cache on brings the cost down to 23% of the cost without cache. With `cacheToolResults=false`, the default setting, 15.4% of the input cost stays at full price; `true` brings it down to 0.1%. **[measured]** Limit: a single conversation of this kind, a single model.
 
-## Shipped agent: getPromptTokens(), a bill 4.3 times too high
+## Shipped agent: getPromptTokens() times the input price, a bill 4.3 times too high
 
-The cache is on, and you want to see it in your dashboard. Second trap: in Spring AI 2.1.0, `getPromptTokens()` adds up input, cache read and cache write. **[sourced]** On every run, the sum of `getPromptTokens()` equals `input + cache_read + cache_creation` to the token. **[measured]**
+The cache is on, and you want to see it in your dashboard. Second trap: in Spring AI 2.1.0, `getPromptTokens()` adds up input, cache read and cache write. This is not a bug: [issue #7268](https://github.com/spring-projects/spring-ai/issues/7268) asked for it, to follow the OpenTelemetry convention. The mistake is to multiply this total by the input price. **[sourced]** On every run, the sum of `getPromptTokens()` equals `input + cache_read + cache_creation` to the token. **[measured]**
 
 ```java
 Usage u = response.getMetadata().getUsage();
