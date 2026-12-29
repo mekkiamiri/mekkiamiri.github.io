@@ -206,7 +206,7 @@ opus    <span class="v">48278</span>  36171  50406</div>
     <p class="def reveal d4">Sur les chaînes Agent Skills du banc des méthodes, les lectures de plus de 350 lignes pèsent 0,9 à 6,7 % des tokens d'entrée. <b>Ce qui coûte est ce qui repart, pas ce qu'on lit une fois.</b></p>
     <p class="legende reveal d4">sortie réelle, rejouée le 20/12/2026 (script écrit pour la diapo) · benchmarks/shunt/RESULTATS.md, « Ce qui coûte vraiment » et « Mesure annexe »</p>
   </div>
-  <aside class="notes">[08:00-10:15] Transition : premier endroit, le poste. Retour aux 191 300 tokens du début : d'où viennent-ils ? Contexte : mes essais chargent la configuration complète de mon agent de code, comme en usage réel : 32 plugins, 290 outils (RESULTATS.md, « Ce qui coûte vraiment » ; je ne cite pas les noms de mes plugins). Attendu : savoir ce que chaque tour envoie. Fait : tokens d'entrée divisés par le nombre de tours, sur les 60 essais. Résultat, recalculé le 20/12/2026 : médiane 47 817 par tour pour Sonnet, 48 278 pour Opus. Précision honnête : c'est une moyenne sur tous les tours d'un essai, lectures ciblées comprises ; le premier tour seul sera lu pendant la démo 1. À comparer : sur 6 chaînes Agent Skills du banc des méthodes, les lectures complètes de plus de 350 lignes pèsent de 0,9 à 6,7 % des tokens d'entrée, le plafond de ce que shunt pouvait y gagner. Le gisement est ce qui repart à chaque tour. Démo 1, une minute, à préparer : lancer l'agent sur une question très courte et lire ses champs d'usage. Désinstaller les plugins inutiles est la première recette à essayer ; son gain sur la facture n'est pas encore mesuré. Transition : si je ne veux rien désinstaller, des outils promettent de compresser.</aside>
+  <aside class="notes">[08:00-10:15] Transition : premier endroit, le poste. Retour aux 191 300 tokens du début : d'où viennent-ils ? Contexte : mes essais chargent la configuration complète de mon agent de code, comme en usage réel : 32 plugins, 290 outils (RESULTATS.md, « Ce qui coûte vraiment » ; je ne cite pas les noms de mes plugins). Attendu : savoir ce que chaque tour envoie. Fait : tokens d'entrée divisés par le nombre de tours, sur les 60 essais. Résultat, recalculé le 20/12/2026 : médiane 47 817 par tour pour Sonnet, 48 278 pour Opus. Précision honnête : c'est une moyenne sur tous les tours d'un essai, lectures ciblées comprises ; le premier tour seul sera lu pendant la démo 1. À comparer : sur 6 chaînes Agent Skills du banc des méthodes, les lectures complètes de plus de 350 lignes pèsent de 0,9 à 6,7 % des tokens d'entrée, le plafond de ce que shunt pouvait y gagner. Le gisement est ce qui repart à chaque tour. Démo 1, une minute, à préparer : lancer l'agent sur une question très courte et lire ses champs d'usage. Nuance pour les experts : une grande part de ces tokens est relue en cache, donc à prix réduit ; 48 000 tokens par tour ne veut pas dire 48 000 tokens au plein tarif. Désinstaller les plugins inutiles est la première recette à essayer ; son gain sur la facture n'est pas encore mesuré. Transition : si je ne veux rien désinstaller, des outils promettent de compresser.</aside>
 </section>
 
 <section class="slide tool">
@@ -291,7 +291,7 @@ Last 30 days ░░░░░░░░░░░░░░░░   <span class="v">
 <section class="slide tool">
   <div class="frame">
     <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LES MÉTHODES, LE RÉSULTAT</div>
-    <h2 class="reveal d2">À qualité égale, aucune méthode ne coûte moins que l'agent seul</h2>
+    <h2 class="reveal d2">Dans mon banc, à qualité égale, aucune méthode ne coûte moins que l'agent seul</h2>
     <div class="fil reveal d3">
       <div><i>contexte</i>critère 2 : les tests cachés ; critère 3 : un écart au-delà du bruit</div>
       <div><i>attendu</i>une méthode moins chère que l'agent seul, sans perdre de tests</div>
@@ -322,7 +322,7 @@ BMAD                         24.30  7.79   1.46  1.55     98
 <section class="slide tool">
   <div class="frame">
     <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LEARNINGS.md ET IMPOSSIBLE.md, NE PAS REFAIRE</div>
-    <h2 class="reveal d2">Le tour le plus cher est celui qu'on refait : deux fichiers gardent les leçons et les échecs ; leur gain reste à mesurer</h2>
+    <h2 class="reveal d2">Refaire une erreur, c'est repayer ses tours : deux fichiers gardent les leçons et les échecs ; leur gain reste à mesurer</h2>
     <div class="duo" style="margin-top:26px">
       <div>
 <pre class="code xs reveal d3"><span class="c"># CLAUDE.md</span>
@@ -354,7 +354,7 @@ Cause : <span class="v">demande floue</span>, critères non écrits avant</div>
 <section class="slide tool">
   <div class="frame">
     <div class="kicker reveal d1"><span class="tag">2 · LE SERVEUR MCP</span> LE CATALOGUE</div>
-    <h2 class="reveal d2">Votre serveur MCP ne paie aucun token : l'agent de chaque client relit la liste de vos outils à chaque requête</h2>
+    <h2 class="reveal d2">Votre serveur MCP ne paie aucun token : sans chargement différé, l'agent du client relit vos outils à chaque requête</h2>
     <div class="fil reveal d3">
       <div><i>contexte</i>nom, paramètres et description de chaque outil partent avec chaque requête</div>
       <div><i>attendu</i>connaître le coût d'un catalogue avant de l'allonger</div>
@@ -372,7 +372,7 @@ RealCostTest (R12), another call: input=761 output=266 cost=<span class="v">0,00
     <p class="lien reveal d4">Le serveur : la billetterie d'un club de foot, 3 outils, écrite avec Spring AI · github.com/mekkiamiri/mcp-tdd-spring-ai</p>
     <p class="legende reveal d4">capture reconstituée · resultats/20261219-english/model-haiku.txt · sur 55 appels, l'entrée va de 741 à 765 tokens</p>
   </div>
-  <aside class="notes">[20:00-22:00] Transition : deuxième endroit, le serveur MCP. Le serveur ne consomme aucun token : c'est le modèle du client qui lit la liste des outils, à chaque tour, même si aucun ne sert. C'est quoi : le serveur MCP de la billetterie d'un club de foot, écrit en Spring AI pour mon talk sur le TDD avec MCP, dépôt mcp-tdd-spring-ai. Il expose 3 outils : search_match, refund_ticket, exchange_ticket. Contexte : leur nom, leurs paramètres et leur description partent avec chaque requête. Fait : le test R6 montre le catalogue au vrai modèle sans exécuter l'outil, le test R12 chiffre l'appel. Résultat, Haiku 5.5, 19/12/2026 : refund_ticket choisi, 761 tokens d'entrée et 341 en sortie au test R6 ; au test R12, un autre appel, 761 en entrée et 266 en sortie, 0,000209 $. Sur les 55 appels de measures-v1-haiku.jsonl, l'entrée va de 741 à 765 tokens. Rien de nouveau mesuré pour ce talk. Limite : ces 761 tokens comprennent la consigne et la question. Question suivante : comment écrire un serveur MCP qui ne fait pas exploser ce chiffre ?</aside>
+  <aside class="notes">[20:00-22:00] Transition : deuxième endroit, le serveur MCP. Le serveur ne consomme aucun token : c'est le modèle du client qui lit la liste des outils, à chaque tour, même si aucun ne sert. Deux nuances pour les experts : un client qui charge les outils à la demande n'envoie pas tout ; et avec le cache de prompt, la liste est relue à prix réduit, pas gratuite. C'est quoi : le serveur MCP de la billetterie d'un club de foot, écrit en Spring AI pour mon talk sur le TDD avec MCP, dépôt mcp-tdd-spring-ai. Il expose 3 outils : search_match, refund_ticket, exchange_ticket. Contexte : leur nom, leurs paramètres et leur description partent avec chaque requête. Fait : le test R6 montre le catalogue au vrai modèle sans exécuter l'outil, le test R12 chiffre l'appel. Résultat, Haiku 5.5, 19/12/2026 : refund_ticket choisi, 761 tokens d'entrée et 341 en sortie au test R6 ; au test R12, un autre appel, 761 en entrée et 266 en sortie, 0,000209 $. Sur les 55 appels de measures-v1-haiku.jsonl, l'entrée va de 741 à 765 tokens. Rien de nouveau mesuré pour ce talk. Limite : ces 761 tokens comprennent la consigne et la question. Question suivante : comment écrire un serveur MCP qui ne fait pas exploser ce chiffre ?</aside>
 </section>
 
 <section class="slide tool">
@@ -451,7 +451,7 @@ record MatchPage(List&lt;MatchSummary&gt; items,
 <section class="slide tool">
   <div class="frame">
     <div class="kicker reveal d1"><span class="tag red">DÉMO 2</span> <span class="tag">3 · L'AGENT LIVRÉ</span> LE CACHE DE PROMPT</div>
-    <h2 class="reveal d2">Spring AI démarre sans cache de prompt : l'activer ramène 20 tours à 23 % du coût</h2>
+    <h2 class="reveal d2">Avec Claude, Spring AI démarre sans cache de prompt : l'activer ramène 20 tours à 23 % du coût</h2>
     <div class="fil reveal d3">
       <div><i>contexte</i>avec Anthropic, la stratégie vaut <code>NONE</code> : le début du prompt est payé plein tarif à chaque tour</div>
       <div><i>attendu</i>un début de prompt relu en cache, à 10 % du prix</div>
@@ -548,7 +548,7 @@ double realCost(CallUsage u) {
       <tr><td>2 · le serveur MCP</td><td>—</td><td>changer une description sans test : 91 % → 0 % de bons choix</td><td>moins d'outils · chargement différé · réponses paginées</td></tr>
       <tr><td>3 · l'agent livré</td><td><b>cache de prompt : 23 % du coût</b> sur 20 tours<br><code>cacheToolResults(true)</code> : 21 %</td><td>suivre <code>getPromptTokens()</code> : 4,3 fois trop haut</td><td>trier les <code>@Tool</code> par nom</td></tr>
     </table>
-    <p class="def reveal d4" style="font-size:32px;margin-top:40px">Une seule recette baisse la facture, preuve à l'appui : le cache. Pour les autres, mesurez chez vous avant de les garder.</p>
+    <p class="def reveal d4" style="font-size:32px;margin-top:40px">Dans mes mesures, une seule recette baisse la facture : le cache. Pour les autres, mesurez chez vous avant de les garder.</p>
   </div>
   <aside class="notes">[35:30-37:30] Transition depuis l'ordre des outils : trois endroits, une photo. Je lis les colonnes. Ce qui baisse, mesuré : le cache de prompt de Spring AI, 23 % du coût sur 20 tours, 21 % avec cacheToolResults à true. Ce qui ne baisse pas, mesuré : shunt, qui n'a jamais délégué sur ces questions ; les 8 méthodes, dont aucune n'est moins chère à qualité égale. Deux pièges : changer une description sans test, et suivre la facture avec getPromptTokens(). Ce qui reste à mesurer d'ici avril, avec un protocole commité avant : désinstaller, Headroom à tâche égale, les fichiers de leçons, le serveur MCP sobre, le tri des outils. Si une mesure me contredit, je le dirai.</aside>
 </section>

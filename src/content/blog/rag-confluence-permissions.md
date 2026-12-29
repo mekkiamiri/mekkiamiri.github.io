@@ -13,7 +13,9 @@ This article does not give the whole answer. It shows a single case, measured: a
 
 ## Two words first
 
-MCP is not a search: it is a plug that connects a tool to an agent. Behind it, the search can use words or meaning. The real difference is elsewhere: an index searches a **copy** prepared ahead of time, an agent that reads Confluence through MCP reads the **source**.
+RAG says what to do: search, then answer. MCP says how to connect a tool to an agent. They are not rivals: an MCP server can sit in front of your own index, which is useful when several agents share it. For a single application, a direct call is enough.
+
+Confluence has its own search index too. So the real question is not "index or no index" but who keeps the index up to date and applies the permissions: you, or the source?
 
 ## The setting
 
