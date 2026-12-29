@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>La facture d'un agent au banc : poste du dev, serveur MCP, agent livré</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/deck.css">
+<style>
+.slide code{font-family:var(--font-mono);font-size:.86em;background:#e9e4d8;padding:0 6px}
+.slide pre code{background:none;padding:0;font-size:1em}
+.slide h2{font-size:54px}
+.txt{font-size:34px;line-height:1.35;margin-top:24px;max-width:1700px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:10px;align-items:start}
+.duo > *{min-width:0}
+.duo pre.code,.duo .term{margin-top:20px}
+pre.code.xs{font-size:19px;line-height:1.42;padding:18px 24px;box-shadow:8px 8px 0 var(--ink)}
+.term.xs{font-size:19px;line-height:1.45;padding:18px 24px;margin-top:20px;white-space:pre-wrap}
+.term .r{color:#ff8a70;font-weight:700}
+.term .v{color:#7fd6a4;font-weight:700}
+.legende{font-family:var(--font-mono);font-size:20px;color:var(--muted);margin-top:14px}
+.slide table.rank.xs{font-size:26px;margin-top:20px}
+.slide table.rank.xs th{font-size:19px;padding:0 14px 8px}
+.slide table.rank.xs td{padding:8px 14px}
+table.rank td.l{text-align:left}
+table.rank tr.hl td{background:#f6dcd5}
+.slide table.rank.xs.tight td{padding:5px 14px}
+table.rank tr.ok td{background:#d8ecdf}
+.def{font-size:30px;line-height:1.35;margin-top:20px;padding:12px 24px;border-left:8px solid var(--ink);background:#fff}
+.slot{position:relative;margin-top:18px;width:1740px;height:300px;border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);background:#1e1f22;overflow:hidden}
+.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#1e1f22}
+.slot video:not([src]){display:none}
+.slot .term{margin:0;height:100%;font-size:21px}
+.slide.tool .frame{padding:56px 90px 40px}
+.slide.tool h2{font-size:50px;margin-top:12px;max-width:1740px}
+.fil{display:grid;grid-template-columns:1fr 1fr 1.15fr 1fr;margin-top:18px;border:3px solid var(--ink);background:#fff}
+.fil div{padding:9px 16px;font-size:22px;line-height:1.28;border-right:2px solid var(--rule)}
+.fil div:last-child{border-right:0}
+.fil i{display:block;font-style:normal;font-family:var(--font-mono);font-size:15px;color:var(--muted);margin-bottom:3px}
+.b{display:inline-block;font-family:var(--font-mono);font-size:15px;font-weight:700;padding:0 7px;margin-left:6px;border:2px solid currentColor;vertical-align:2px}
+.b.ex{color:var(--green)}.b.cr{color:var(--ink)}.b.pr{color:var(--red)}
+.toolbox{width:100%;border-collapse:collapse;margin-top:18px;font-size:21px}
+.toolbox th{font-family:var(--font-mono);font-size:17px;color:var(--muted);text-align:left;padding:0 12px 8px;border-bottom:4px solid var(--ink)}
+.toolbox td{padding:8px 12px;border-bottom:2px solid var(--rule);vertical-align:top;line-height:1.26}
+.toolbox td:first-child{font-weight:800}
+.toolbox code{font-size:.82em}
+.toolbox .trou{color:var(--red);font-weight:700}
+.pct{display:flex;align-items:baseline;gap:40px;margin-top:30px}
+.pct span{font-size:130px;font-weight:900;line-height:1}
+.pct .from{color:var(--green)} .pct .to{color:var(--red)}
+.pct i{font-style:normal;font-size:70px;color:var(--muted)}
+.verdict{display:inline-block;margin-top:16px;font-size:25px;font-weight:800;padding:6px 18px;border:3px solid var(--ink);background:#fff}
+.verdict.non{color:var(--red);border-color:var(--red)}
+.verdict.oui{color:var(--green);border-color:var(--green)}
+.verdict.am{color:var(--muted);border-color:var(--muted)}
+.lien{font-family:var(--font-mono);font-size:20px;color:var(--ink);margin-top:10px}
+.lien b{font-weight:700}
+.crit{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:30px}
+.crit div{border:3px solid var(--ink);background:#fff;padding:20px 24px;font-size:27px;line-height:1.32;box-shadow:8px 8px 0 var(--ink)}
+.crit i{display:block;font-style:normal;font-family:var(--font-mono);font-size:19px;color:var(--muted);margin-bottom:8px}
+.crit b{display:block;font-size:31px;margin-bottom:8px}
+.prov{display:inline-block;font-family:var(--font-mono);font-size:19px;font-weight:700;color:var(--red);border:2px solid var(--red);padding:2px 10px;margin-top:10px}
+.cites{width:100%;border-collapse:collapse;margin-top:16px;font-size:21px}
+.cites th{font-family:var(--font-mono);font-size:16px;color:var(--muted);text-align:left;padding:0 10px 6px;border-bottom:4px solid var(--ink)}
+.cites td{padding:8px 10px;border-bottom:2px solid var(--rule);vertical-align:top;line-height:1.26}
+.cites td:first-child{font-weight:800;width:300px}
+.cites q{font-style:italic;quotes:"« " " »"}
+.cites .s{display:block;font-family:var(--font-mono);font-size:14px;color:var(--muted);margin-top:3px}
+.cites .m{font-family:var(--font-mono);font-size:17px}
+.trois{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:22px}
+.trois div{border:3px solid var(--ink);background:#fff;padding:16px 20px;font-size:22px;line-height:1.3}
+.trois h3{font-size:27px;margin:0 0 10px}
+.trois ul{margin:0;padding-left:22px}
+.trois li{margin-bottom:8px}
+.trois .ok{border-color:var(--green);box-shadow:8px 8px 0 var(--green)}
+.trois .ok h3{color:var(--green)}
+.trois .ko{border-color:var(--red);box-shadow:8px 8px 0 var(--red)}
+.trois .ko h3{color:var(--red)}
+.trois .am{box-shadow:8px 8px 0 var(--muted)}
+.trois .am h3{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Mode édition (E)">Éditer</button>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<section class="slide title-slide">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">CONFÉRENCE</span> 45 MIN · 40 MIN DE TALK, 5 DE QUESTIONS</div>
+    <div>
+      <h1 class="reveal d2" id="titre-talk" style="font-size:112px">La facture d'un agent au banc : poste du dev, serveur MCP, agent livré</h1>
+    </div>
+    <div class="meta reveal d4"><div class="who">Mekki Amiri</div><div class="where">des recettes mesurées<br>à qualité égale, sur du Java</div></div>
+  </div>
+  <aside class="notes">[00:00-00:45] Bonjour. Le talk en une phrase : un agent paie ses tokens à trois endroits, sur le poste du développeur, dans les serveurs MCP qu'on expose et dans l'agent qu'on livre ; à chaque endroit, je mesure la vraie facture, à qualité égale, avant de garder une recette. D'abord ce qu'on paie et comment on le mesure, puis les trois endroits, puis une liste de contrôle à emporter. Ce que je n'ai pas mesuré est écrit « à mesurer ». Je ne vends ni méthode ni outil.</aside>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag red">LE CONTEXTE</span> UNE QUESTION RÉELLE À MON AGENT DE CODE</div>
+    <h2 class="reveal d2" style="font-size:52px">Une question courte : 776 tokens de réponse, 191 300 tokens envoyés, parce que l'agent renvoie tout à chaque tour</h2>
+    <p class="txt reveal d3">Je demande à mon agent de code la liste des constantes d'une classe de Spring Framework. Il fait 4 tours. À chaque tour, la requête repart avec les consignes, la définition de chaque outil et tout l'historique : le modèle ne garde rien.</p>
+    <div class="duo">
+<pre class="code xs reveal d3">{
+  "system": "...",          // instructions, CLAUDE.md, skills
+  "tools": [ ... ],         // every tool definition, every turn
+  "messages": [ ... ]       // the whole history, every turn
+}</pre>
+<div class="term xs reveal d4"><span class="m"># le run, relevé par mon script de mesure</span>
+{"modele":"sonnet","tours":4,
+ "tokens_entree":191300,"tokens_sortie":776,
+ "cout_total":0.257658,"rappel":1.0}
+<span class="m"># 191 300 / 4 tours =</span> <span class="v">47 825 tokens envoyés par tour</span></div>
+    </div>
+    <p class="legende reveal d4">Sonnet 5.5, agent de code avec ma configuration complète, sans aucune recette d'économie, 13/12/2026 · le JSON de gauche est la forme de toute requête, pas un extrait du run</p>
+  </div>
+  <aside class="notes">[00:45-02:15] Transition depuis le titre : avant les recettes, voyons ce qu'on paie. Contexte : un tour, c'est un aller-retour entre l'agent et le modèle ; l'agent appelle un outil, puis renvoie tout. La requête contient trois blocs : les consignes (prompt système, CLAUDE.md, skills), la définition de chaque outil, et l'historique. Le JSON de gauche est la forme de toute requête de l'API Messages, pas un extrait du run. Attendu : une petite question, une petite facture. Fait : je pose une question courte, lister les constantes de DispatcherServlet, à mon agent de code, Sonnet 5.5, configuration complète. Résultat : 4 tours, 191 300 tokens d'entrée, 776 de sortie, 0,26 $, réponse juste (18 constantes sur 18). Environ 47 800 tokens par tour avant même de lire un fichier. Ce run vient du banc que je présente à la diapo 8 ; ici, c'est le bras sans aucune recette. Source : benchmarks/shunt/resultats/20261213-221301/runs.jsonl, première ligne (Sonnet, sans shunt, Q1-constantes).</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">LE PLAN</span> TROIS ENDROITS</div>
+    <h2 class="reveal d2">Un agent paie ses tokens à trois endroits, et celui qui choisit n'est pas toujours celui qui paie</h2>
+    <table class="toolbox reveal d3" style="font-size:29px;margin-top:40px">
+      <tr><th style="width:330px">où</th><th>ce qui part à chaque tour</th><th>qui paie</th><th>les recettes au banc</th></tr>
+      <tr><td>1 · le poste du développeur</td><td>consignes, skills, outils installés, historique</td><td>votre équipe</td><td>Headroom, shunt, 8 méthodes, LEARNINGS.md et IMPOSSIBLE.md</td></tr>
+      <tr><td>2 · le serveur MCP qu'on expose</td><td>la description de chaque outil, puis ses réponses</td><td class="trou">tous vos clients</td><td>moins d'outils, descriptions justes, chargement différé, réponses paginées</td></tr>
+      <tr><td>3 · l'agent qu'on livre</td><td>prompt système, outils, conversation</td><td>votre produit, à chaque utilisateur</td><td>cache de prompt, compteur juste, ordre des outils stable</td></tr>
+    </table>
+    <p class="def reveal d4" style="font-size:34px;margin-top:44px">À chaque endroit, la même question : <b>quelle recette baisse la facture à qualité égale ?</b></p>
+  </div>
+  <aside class="notes">[02:15-04:00] Transition depuis l'exemple : cette question a été posée sur mon poste. Mais ce n'est qu'un des trois endroits où l'on paie. Un : le poste du développeur ; ce qui part à chaque tour, ce sont les consignes, les skills, les outils installés et l'historique ; c'est votre équipe qui paie. Deux : le serveur MCP que vous exposez. Le serveur ne consomme aucun token lui-même : c'est le modèle du client qui lit la description de chaque outil, à chaque tour, même si l'outil ne sert pas. Vous choisissez, vos clients paient. Trois : l'agent que vous livrez à vos utilisateurs, ici en Java avec Spring AI ; votre produit paie, pour chaque utilisateur. Une seule question pour les trois : quelle recette baisse la facture à qualité égale ?</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">LA MESURE</span> LA VRAIE FACTURE</div>
+    <h2 class="reveal d2">La vraie facture se calcule depuis quatre champs, chacun à son prix : compter les tokens ne suffit pas</h2>
+    <div class="duo" style="margin-top:34px">
+      <table class="rank xs reveal d3" style="font-size:31px">
+        <tr><th>champ renvoyé par l'API</th><th>prix, par rapport à l'entrée</th></tr>
+        <tr><td>entrée hors cache</td><td>1</td></tr>
+        <tr><td>lecture du cache</td><td class="green">0,1</td></tr>
+        <tr><td>écriture du cache</td><td class="red">1,25</td></tr>
+        <tr><td>sortie</td><td>5</td></tr>
+      </table>
+<pre class="code xs reveal d3" style="font-size:20px"><span class="c">// Tarif.java (coutReel), traduit en anglais</span>
+double realCost(CallUsage u) {
+    return u.input()      * inputPerMillion        / MILLION
+         + u.cacheRead()  * inputPerMillion * 0.10 / MILLION
+         + u.cacheWrite() * inputPerMillion * 1.25 / MILLION
+         + u.output()     * outputPerMillion       / MILLION;
+}</pre>
+    </div>
+    <p class="def reveal d4" style="font-size:32px;margin-top:40px">D'autres ont mesuré la facture d'un compresseur de tokens, sur 1 740 essais : coût par tâche <b>+1 %</b> avec un agent, <b>+17 %</b> avec un autre. Moins de tokens n'est pas toujours moins cher.</p>
+    <p class="legende reveal d4">prix de Haiku 5.5 retenus par le banc : 0,10 $ et 0,50 $ par million, relevés le 03/11/2026, à revérifier · Quesma, « does RTK make AI coding cheaper », 11/09/2026</p>
+  </div>
+  <aside class="notes">[04:00-06:00] Transition depuis les trois endroits : pour comparer, il faut une unité. Ce sera la facture en dollars, pas le nombre de tokens. Contexte : l'API renvoie quatre nombres par message : l'entrée hors cache, la lecture du cache, l'écriture du cache, la sortie. Une lecture de cache coûte un dixième de l'entrée, une écriture 1,25 fois ; la sortie, cinq fois l'entrée sur le modèle du banc. Fait : une méthode, un prix par champ ; toutes les factures de ce talk sont calculées ainsi. Pourquoi c'est important : Quesma a mesuré RTK, un compresseur, sur 1 740 essais : le coût par tâche monte de 1 % avec Claude Code, de 17 % avec OpenCode et DeepSeek. Et TurnCost, arXiv 2610.15093 : le nombre de tours explique 84 % de la variance du coût, la taille des observations 4 %. Une recette qui ajoute un tour peut annuler son économie. Sources : cache-prompt-demo, Tarif.java ; quesma.com/blog/does-rtk-make-ai-coding-cheaper ; résumés arXiv relus le 20/12/2026.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">LA MÉTHODE</span> ÉCRITE AVANT DE MESURER</div>
+    <h2 class="reveal d2">10 cas, 3 essais, avec et sans la recette : en dessous de 14 à 22 % d'écart, je ne conclus pas</h2>
+    <div class="crit reveal d3">
+      <div><i>1 · le coût</i><b>La vraie facture</b>en dollars, recalculée depuis les quatre champs</div>
+      <div><i>2 · la qualité</i><b>Des tests cachés</b>écrits avant, que l'agent ne voit pas. Une recette qui en fait rater ne compte pas.</div>
+      <div><i>3 · le bruit</i><b>Un témoin</b>l'agent sans la recette. La même appli lui a coûté 17,49 $, 12,75 $ et 19,70 $.</div>
+    </div>
+    <table class="rank xs reveal d4" style="font-size:30px;margin-top:44px">
+      <tr><th>essais par bras</th><th>plus petit écart de coût visible</th><th style="text-align:left">dans ce talk</th></tr>
+      <tr><td>3</td><td class="red">46 à 69 %</td><td class="l">mon banc des méthodes</td></tr>
+      <tr><td>30 (10 cas × 3)</td><td class="green">14 à 22 %</td><td class="l">ce que je vous conseille</td></tr>
+    </table>
+    <p class="legende reveal d4">risque 5 %, puissance 80 %, dispersion de 20 à 30 % d'un essai à l'autre · calcul refait le 20/12/2026</p>
+  </div>
+  <aside class="notes">[06:00-08:00] Transition depuis la facture : on sait compter ; reste à comparer sans se raconter d'histoire. Trois critères, écrits avant de mesurer. Le coût : la vraie facture. La qualité : des tests cachés, écrits avant, que l'agent ne voit pas ; pour une question, la liste des réponses attendues. Le bruit : un témoin, l'agent sans la recette. Regardez le témoin de mon banc : le même agent, la même appli, trois fois : 17,49 $, 12,75 $, 19,70 $. Un essai unique tombe n'importe où dans cette plage. Conséquence, l'écart minimal détectable : avec 3 essais, on ne voit que 46 à 69 % d'écart ; avec 10 cas et 3 essais, 14 à 22 %. Je le dis tout de suite : mes 3 essais par méthode ne permettent pas de voir un petit écart, et je ne l'affirmerai pas. Formule : 2,8 fois l'écart type relatif fois racine de 2 sur n, approximation normale, essais supposés indépendants. Sources : classement-phase-2.json, témoin T0 ; plan-tokens-v1, « Règle de décision statistique ».</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag red">DÉMO 1</span> <span class="tag">1 · LE POSTE</span> CE QUI PART AVANT DE LIRE UN FICHIER</div>
+    <h2 class="reveal d2">Avant de lire un seul fichier, mon agent envoie environ 48 000 tokens par tour : désinstaller est la première recette à essayer</h2>
+    <div class="fil reveal d3">
+      <div><i>contexte</i>32 plugins et 290 outils installés sur mon poste</div>
+      <div><i>attendu</i>savoir ce que chaque tour envoie, avant d'optimiser autre chose</div>
+      <div><i>ce que j'ai fait</i>tokens d'entrée ÷ tours, sur les 60 essais du banc shunt <span class="b cr">créé</span></div>
+      <div><i>résultat</i>médiane 47 817 (Sonnet) et 48 278 (Opus) par tour</div>
+    </div>
+    <div class="duo">
+<pre class="code xs reveal d3">rows = [json.loads(l) for l in open("runs.jsonl")]
+for m in ["sonnet", "opus"]:
+    per_turn = [r["tokens_entree"] / r["tours"]
+                for r in rows if r["modele"] == m]
+    print(m, median(per_turn), min(per_turn), max(per_turn))</pre>
+<div class="term xs reveal d4"><span class="m"># 60 runs, médiane, minimum, maximum</span>
+sonnet  <span class="v">47817</span>  47665  56950
+opus    <span class="v">48278</span>  36171  50406</div>
+    </div>
+    <p class="def reveal d4">Sur les chaînes Agent Skills du banc des méthodes, les lectures de plus de 350 lignes pèsent 0,9 à 6,7 % des tokens d'entrée. <b>Ce qui coûte est ce qui repart, pas ce qu'on lit une fois.</b></p>
+    <p class="legende reveal d4">sortie réelle, rejouée le 20/12/2026 (script écrit pour la diapo) · benchmarks/shunt/RESULTATS.md, « Ce qui coûte vraiment » et « Mesure annexe »</p>
+  </div>
+  <aside class="notes">[08:00-10:15] Transition : premier endroit, le poste. Retour aux 191 300 tokens du début : d'où viennent-ils ? Contexte : mes essais chargent la configuration complète de mon agent de code, comme en usage réel : 32 plugins, 290 outils (RESULTATS.md, « Ce qui coûte vraiment » ; je ne cite pas les noms de mes plugins). Attendu : savoir ce que chaque tour envoie. Fait : tokens d'entrée divisés par le nombre de tours, sur les 60 essais. Résultat, recalculé le 20/12/2026 : médiane 47 817 par tour pour Sonnet, 48 278 pour Opus. À comparer : sur 6 chaînes Agent Skills du banc des méthodes, les lectures complètes de plus de 350 lignes pèsent de 0,9 à 6,7 % des tokens d'entrée, le plafond de ce que shunt pouvait y gagner. Le gisement est ce qui repart à chaque tour. Démo 1, une minute, à préparer : lancer l'agent sur une question très courte et lire ses champs d'usage. Désinstaller les plugins inutiles est la première recette à essayer ; son gain sur la facture n'est pas encore mesuré. Transition : si je ne veux rien désinstaller, des outils promettent de compresser.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> HEADROOM, COMPRESSER</div>
+    <h2 class="reveal d2">Headroom compresse ce que lit l'agent : 1,2 % de tokens en moins à son propre compteur, facture à mesurer</h2>
+    <div class="fil reveal d3">
+      <div><i>c'est quoi</i>un proxy entre l'agent et le modèle, qui compresse ce que lit l'agent</div>
+      <div><i>promis</i>21 à 57 % de tokens en moins, sur 4 scénarios de l'éditeur</div>
+      <div><i>ce que j'ai fait</i>lu <code>headroom savings</code>, le compteur de l'outil <span class="b ex">existe</span></div>
+      <div><i>résultat</i>1,2 % du total, 13,2 % des tokens nouveaux</div>
+    </div>
+    <div class="reveal d3" style="margin-top:22px">
+      <div class="term"><span class="p">$</span> headroom savings
+Today        ░░░░░░░░░░░░░░░░   2.1%  saved 1,816,861 / 87,062,866 tokens  · of new input 25.4%
+Last 7 days  ░░░░░░░░░░░░░░░░   1.2%  saved 4,244,657 / 363,377,903 tokens  · of new input 10.7%
+Last 30 days ░░░░░░░░░░░░░░░░   <span class="v">1.2%</span>  saved 15,098,274 / 1,278,294,638 tokens  · of new input <span class="v">13.2%</span>
+  % is of all forwarded input (cached history recounted every turn);
+  'of new input' is of tokens that newly entered context.</div>
+    </div>
+    <div class="verdict am reveal d4">Verdict : à mesurer. C'est le compteur de l'outil, pas un A/B à qualité égale.</div>
+    <p class="legende reveal d4">sortie réelle du 20/12/2026, montants en dollars retirés · tous mes usages mélangés</p>
+  </div>
+  <aside class="notes">[10:15-12:15] Transition : première famille de recettes : compresser. C'est quoi : Headroom, dépôt headroomlabs-ai/headroom, Apache 2.0, version 0.42.0. Son README annonce 21 à 57 % sur quatre scénarios. Contexte : le proxy tourne depuis novembre. Attendu : un ordre de grandeur proche du banc de l'éditeur. Résultat, sortie réelle du 20/12/2026, sans les montants en dollars : sur 30 jours, 15 098 274 tokens retirés sur 1 278 294 638 relayés, 1,2 % ; 13,2 % des tokens nouveaux. Pourquoi si peu : l'historique relu à chaque tour est déjà en cache, et le README de Headroom explique qu'un proxy en mode cache ne change pas son niveau en cours de conversation, « because a level that changes mid-conversation would bust the prompt cache ». Autre compteur du même proxy (proxy_savings.json, cumul lu le 20/12/2026) : 92 % des tokens d'entrée sont des lectures de cache (1 687 702 204 sur 1 823 729 447). Verdict à qualité égale : à mesurer. C'est le compteur de l'outil, pas un A/B ; il mélange toutes mes sessions ; il ne dit rien de la réussite des tâches. Mesure prévue d'ici avril : 10 tâches, 3 essais, avec et sans proxy.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> SHUNT-ANYWHERE, DÉLÉGUER</div>
+    <h2 class="reveal d2">shunt confie les gros fichiers à un petit modèle : 0 appel sur 30 essais, l'agent lisait déjà par morceaux</h2>
+    <div class="fil reveal d3">
+      <div><i>c'est quoi</i>un plugin qui refuse la lecture d'un gros fichier et la confie à un petit modèle ; promis : 97 % de tokens en moins</div>
+      <div><i>attendu</i>des appels au petit modèle, une facture plus basse, la même réponse</div>
+      <div><i>ce que j'ai fait</i>5 questions sur Spring Framework 6.2.0, 2 modèles, avec et sans : 60 essais <span class="b cr">créé</span></div>
+      <div><i>résultat</i>0 appel ; coût −7 % et −3 % ; rappel 100 % partout</div>
+    </div>
+    <div class="duo">
+<div class="term xs reveal d3"><span class="p">$</span> python3 banc.py 3
+<span class="p">$</span> jq -c 'select(.shunt)|{modele,question,appels_ouvrier}' runs.jsonl
+{"modele":"sonnet","question":"Q1-constantes","appels_ouvrier":0}
+{"modele":"opus","question":"Q4-flux-doDispatch","appels_ouvrier":0}
+<span class="m"># 30 runs avec shunt :</span> <span class="v">0 appel au petit modèle</span>
+<span class="m"># runs en erreur : 0 / 60</span></div>
+      <table class="rank xs reveal d4">
+        <tr><th>Modèle</th><th>sans shunt</th><th>avec</th><th>écart</th><th>rappel</th></tr>
+        <tr><td>Opus 5.5</td><td>5,887 $</td><td>5,494 $</td><td>−7 %</td><td>100 %</td></tr>
+        <tr><td>Sonnet 5.5</td><td>2,450 $</td><td>2,370 $</td><td>−3 %</td><td>100 %</td></tr>
+      </table>
+    </div>
+    <div class="verdict non reveal d4">Verdict : ne baisse pas. Les −7 % et −3 % viennent du cache de prompt : aucune délégation n'a eu lieu.</div>
+    <p class="legende reveal d4">capture reconstituée (2 lignes sur 30) · rappel : part des réponses attendues trouvées · benchmarks/shunt/RESULTATS.md, 13/12/2026 · dépôt de bancs à publier</p>
+  </div>
+  <aside class="notes">[12:15-14:15] Transition : deuxième famille : déléguer. C'est quoi : shunt-anywhere, portage Apache 2.0 du plugin shunt de Spotify ; un hook refuse la lecture d'un fichier de plus de 350 lignes et la confie à Haiku. La promesse, 97 %, est un calcul sur quatre scénarios. C'est quoi, le banc shunt : un banc que j'ai écrit pour mesurer ce plugin en conditions réelles. 5 questions à réponse connue (constantes, méthodes protégées, cycle de vie, méthodes appelées par doDispatch, verrou de Segment) sur DispatcherServlet et deux autres fichiers de 1 101 à 2 049 lignes de Spring Framework 6.2.0. La qualité, critère 2, c'est le rappel : la part des réponses attendues trouvées. Fait : Opus 5.5 et Sonnet 5.5, avec et sans shunt, 3 essais par case, 60 essais dont 30 avec shunt ; le coût compte l'agent et l'ouvrier. Résultat : 0 appel à l'ouvrier sur 30 (recompté dans runs.jsonl le 20/12). Le hook bloque bien la lecture complète, mais l'agent fait un grep puis une lecture ciblée, que le hook laisse passer. Les écarts de coût, −7 % et −3 %, viennent du cache de prompt. Rappel de 100 % partout : la qualité n'a pas bougé. Verdict : ne baisse pas la facture. Limites : questions courtes ; 3 essais suffisent pour constater zéro délégation, pas pour chiffrer un petit écart de coût. Le dépôt de bancs n'est pas encore public. Source : benchmarks, branche banc-agents-java, commit a06770b, shunt/RESULTATS.md. Si on me dit « vos questions étaient trop courtes » : j'ai refait avec 40 000 tokens de cahier des charges, toujours 0 appel, et une spec plus courte d'un tiers. La leçon : le gain d'une recette dépend de ce que fait déjà l'agent sur vos tâches.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LES MÉTHODES, LE BANC</div>
+    <h2 class="reveal d2">Une méthode cadre l'agent : j'en ai mis 8 au banc sur la même appli Java, jugée par 169 tests cachés</h2>
+    <div class="fil reveal d3">
+      <div><i>contexte</i>une méthode : une façon de travailler pour agent de code, livrée en skills et commandes</div>
+      <div><i>attendu</i>un coût et une qualité par méthode, au même protocole</div>
+      <div><i>ce que j'ai fait</i>appli Lectern, 26 récits, Opus 5.5, 3 essais par bras, 30 essais, 610 $ <span class="b cr">créé</span></div>
+      <div><i>résultat</i>vraie facture, tests cachés passés, score de mutation PIT</div>
+    </div>
+    <table class="rank xs tight reveal d3" style="font-size:21px">
+      <tr><th>Méthode</th><th style="text-align:left">dépôt</th><th>version</th></tr>
+      <tr><td>Agent Skills</td><td class="l">github.com/addyosmani/agent-skills</td><td>0.6.19</td></tr>
+      <tr><td>Superpowers</td><td class="l">github.com/obra/superpowers</td><td>v7.0.2</td></tr>
+      <tr><td>Spec Kit</td><td class="l">github.com/github/spec-kit</td><td>v1.4.7</td></tr>
+      <tr><td>BMAD</td><td class="l">github.com/bmad-code-org/BMAD-METHOD</td><td>v7.1.0</td></tr>
+      <tr><td>OpenSpec (seule, puis avec Superpowers)</td><td class="l">github.com/Fission-AI/OpenSpec</td><td>2.3.0</td></tr>
+      <tr><td>OpenSPDD</td><td class="l">github.com/gszhangwei/open-spdd</td><td>v0.4.18</td></tr>
+      <tr><td>GSD (archivé le 31/05/2026)</td><td class="l">github.com/gsd-build/get-shit-done</td><td>v1.42.3</td></tr>
+      <tr class="ok"><td>Témoin : l'agent seul, sans méthode</td><td class="l">même consigne, même modèle</td><td>—</td></tr>
+    </table>
+    <p class="legende reveal d4">tests cachés : 127 d'interface + 42 d'API, écrits avant le premier essai · PIT : part des bugs injectés que les tests de l'agent attrapent · spec-driven/PROTOCOLE.md, configs/versions.md · dépôt de bancs à publier</p>
+  </div>
+  <aside class="notes">[14:15-15:45] Transition : troisième famille : changer la façon de travailler de l'agent. C'est quoi, une méthode : une façon de travailler pour agent de code, livrée en skills et en commandes ; Agent Skills, par exemple, est le paquet de skills d'Addy Osmani, qui fait passer l'agent par spec, plan, construction, tests, revue et livraison. C'est quoi, le banc : la même appli, Lectern, un outil de suivi de soumissions à des conférences, 26 récits, codée par l'agent seul et par 8 méthodes, 3 fois chacun, avec Opus 5.5, même consigne mot pour mot, versions figées le 03/12/2026. Critère 2, la qualité : 169 tests cachés, 127 d'interface avec Playwright et 42 d'API, écrits avant le premier essai, que l'agent ne voit pas ; plus PIT, le score de mutation, qui dit si les tests écrits par l'agent attrapent des bugs qu'on injecte. Critère 1 : la vraie facture recalculée message par message, comme à la diapo 4. 9 bras de 3 essais, plus 3 essais d'une variante pilotée d'Agent Skills : 30 essais, 610,47 $ au total. Sources : benchmarks, branche bench-spec-driven, spec-driven/PROTOCOLE.md, configs/versions.md, resultats/classement-phase-2.json. Le dépôt de bancs n'est pas encore public.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LES MÉTHODES, LE RÉSULTAT</div>
+    <h2 class="reveal d2">À qualité égale, aucune méthode ne coûte moins que l'agent seul</h2>
+    <div class="fil reveal d3">
+      <div><i>contexte</i>critère 2 : les tests cachés ; critère 3 : un écart au-delà du bruit</div>
+      <div><i>attendu</i>une méthode moins chère que l'agent seul, sans perdre de tests</div>
+      <div><i>ce que j'ai fait</i>coût moyen, écart type, t de Welch contre le témoin <span class="b cr">créé</span></div>
+      <div><i>résultat</i>les moins chères perdent 19 à 24 tests ; les meilleures coûtent plus</div>
+    </div>
+    <div class="duo" style="grid-template-columns:1.2fr .8fr">
+<div class="term xs reveal d3" style="font-size:18px"><span class="p">$</span> python3 welch.py resultats/classement-phase-2.json
+méthode                 coût moyen     σ  ×seul     t  tests
+OpenSpec                     15.25  0.53   0.92 -0.68     90
+GSD                          15.65  1.96   0.94 -0.43     85
+Agent seul                   16.65  3.55   1.00  0.00    109
+Spec Kit                     23.80  6.20   1.43  1.73    107
+<span class="v">Agent Skills                 23.82  6.52   1.43  1.67    108</span>
+BMAD                         24.30  7.79   1.46  1.55     98
+<span class="r">Superpowers                  26.10  2.12   1.57  3.96     87</span></div>
+      <div>
+        <p class="def reveal d4" style="margin-top:20px;font-size:26px">GSD et OpenSpec coûtent autant que l'agent seul, mais ratent 19 et 24 tests de plus : ils ne comptent pas.</p>
+        <p class="def reveal d4" style="font-size:26px">Agent Skills garde la qualité de l'agent seul, pour 1,43 fois le prix ; avec 3 essais (t = 1,67), ce surcoût n'est pas prouvé.</p>
+      </div>
+    </div>
+    <div class="verdict non reveal d4">Verdict : une méthode ne baisse pas la facture. Choisissez-la pour la qualité ; dans ce banc provisoire, Agent Skills en premier.</div>
+    <p class="legende reveal d4">sortie réelle du 21/12/2026 · welch.py : 10 lignes écrites pour cette diapo, à ajouter au dépôt du banc · OpenSPDD et OpenSpec + Superpowers (coût du témoin, 97 et 93 tests) non affichés · classement provisoire</p>
+  </div>
+  <aside class="notes">[15:45-18:00] Transition : même appli, mêmes tests cachés : que dit la facture ? Contexte : critère 2, les tests cachés ; critère 3, un écart qui dépasse le bruit. Attendu : une méthode moins chère que l'agent seul sans perdre de tests. Fait : coût moyen des 3 essais, écart type, et t de Welch contre le témoin, par un script de dix lignes sur classement-phase-2.json (welch.py, écrit pour cette diapo, pas encore dans le dépôt du banc) ; OpenSPDD et OpenSpec + Superpowers, au coût du témoin et à 97 et 93 tests, sont retirés de l'affichage. Résultat. Les moins chères, OpenSpec 15,25 $ et GSD 15,65 $, coûtent comme l'agent seul, 16,65 $ (écart dans le bruit), mais passent 90 et 85 tests contre 109 : selon le critère 2, elles ne comptent pas. Les meilleures aux tests, Agent Skills 108 et Spec Kit 107, gardent la qualité de l'agent seul et coûtent 1,43 fois plus ; t de 1,67 et 1,73 : avec 3 essais, un t d'environ 3 est nécessaire au seuil de 5 % ; ce surcoût n'est donc pas prouvé. Seul Superpowers sort du bruit : 1,57 fois l'agent seul, t de 3,96, et 87 tests. Verdict : une méthode ne baisse pas la facture. Si vous en voulez une pour la qualité (ses tests, son score de mutation, 56 % contre 46 % pour l'agent seul), Agent Skills est celle à essayer en premier dans ce banc, au prix d'environ 1,4 fois, à confirmer par le classement guidé. Limites : un seul modèle, une seule appli, 3 essais.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LEARNINGS.md ET IMPOSSIBLE.md, NE PAS REFAIRE</div>
+    <h2 class="reveal d2">Le tour le plus cher est celui qu'on refait : deux fichiers gardent les leçons et les échecs ; leur gain reste à mesurer</h2>
+    <div class="duo" style="margin-top:26px">
+      <div>
+<pre class="code xs reveal d3"><span class="c"># CLAUDE.md</span>
+Read LEARNINGS.md at the start of each session.
+When the user corrects your work, append:
+YYYY-MM-DD · what was corrected · concrete lesson
+· possible rule (test, lint, hook, CLAUDE.md line)</pre>
+<div class="term xs reveal d3"><span class="m"># LEARNINGS.md, une vraie ligne</span>
+2026-12-20 · « vos tests deviennent rouges » glissé là où le message est « les tests restent verts » · règle possible : écrire le message de chaque diapo dans une liste et la relire d'un bloc</div>
+      </div>
+      <div>
+<pre class="code xs reveal d4"><span class="c"># CLAUDE.md</span>
+Stop after three rounds of corrections
+without success, then append to IMPOSSIBLE.md:
+date · model · task · prompt and context
+· failed check · cause</pre>
+<div class="term xs reveal d4"><span class="m"># IMPOSSIBLE.md, une vraie entrée</span>
+2026-12-20 · un diaporama à partir des mesures
+Vérification qui a échoué : la revue
+Cause : <span class="v">demande floue</span>, critères non écrits avant</div>
+      </div>
+    </div>
+    <div class="verdict am reveal d4">Verdict : à mesurer. Je les utilise, je n'ai pas encore de chiffre.</div>
+    <p class="legende reveal d4">IMPOSSIBLE.md vient d'Addy Osmani, « Your Ambition is your Agent's Bottleneck. », 02/12/2026, qui ne parle pas d'économie de tokens : le lien avec la facture est mon hypothèse</p>
+  </div>
+  <aside class="notes">[18:00-20:00] Transition : les méthodes ne baissent pas la facture. Dernière famille sur le poste : ne pas repayer deux fois la même erreur. C'est quoi : deux fichiers dans le dépôt, que l'agent lit et écrit. LEARNINGS.md : une ligne par correction, relue au début de chaque session. IMPOSSIBLE.md : après trois corrections sans succès, on arrête de payer des tours et on note la tâche, le modèle, la vérification qui a échoué et la cause. La source : Addy Osmani, « Keep an IMPOSSIBLE.md in your repo: what your agent tried and failed at, with the task, the prompt, the context and the check that failed ». Il ne parle pas d'économie de tokens : le lien avec la facture est mon hypothèse. Les deux entrées montrées sont réelles, abrégées : elles viennent de la préparation de mes talks. Verdict : à mesurer ; même série de tâches, avec et sans les fichiers, d'ici avril. Transition : sur mon poste, je paie ce que j'installe. Dans un serveur MCP, ce sont mes clients qui paient ce que j'expose.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">2 · LE SERVEUR MCP</span> LE CATALOGUE</div>
+    <h2 class="reveal d2">Votre serveur MCP ne paie aucun token : l'agent de chaque client relit la liste de vos outils à chaque requête</h2>
+    <div class="fil reveal d3">
+      <div><i>contexte</i>nom, paramètres et description de chaque outil partent avec chaque requête</div>
+      <div><i>attendu</i>connaître le coût d'un catalogue avant de l'allonger</div>
+      <div><i>ce que j'ai fait</i>montré le catalogue au vrai modèle, sans exécuter l'outil (test R6), et chiffré l'appel (R12) <span class="b cr">créé</span></div>
+      <div><i>résultat</i>761 tokens d'entrée, 0,000209 $ par appel avec Haiku</div>
+    </div>
+    <div class="term xs reveal d3"><span class="m"># ToolChoiceTest (R6), catalogue v1 (search_match, refund_ticket, exchange_ticket), claude-haiku-5-5</span>
+calls=[ToolCall[name=refund_ticket,
+  arguments={"ticket_number":"B-2026-0042"}]]
+usage=DefaultUsage{promptTokens=<span class="v">761</span>, completionTokens=341,
+  totalTokens=1102, cacheReadInputTokens=0}
+RealCostTest (R12): cost=<span class="v">0,000209 $</span> per call
+<span class="m"># tests passés le 19/12/2026</span></div>
+    <p class="def reveal d4">Ces 761 tokens comprennent la consigne et la question : la part des seuls outils n'est pas isolée. Sur mon poste, il y a 290 outils.</p>
+    <p class="lien reveal d4">Le serveur : la billetterie d'un club de foot, 3 outils, écrite avec Spring AI · github.com/mekkiamiri/mcp-tdd-spring-ai</p>
+    <p class="legende reveal d4">capture reconstituée · resultats/20261219-english/model-haiku.txt · sur 55 appels, l'entrée va de 741 à 765 tokens</p>
+  </div>
+  <aside class="notes">[20:00-22:00] Transition : deuxième endroit, le serveur MCP. Le serveur ne consomme aucun token : c'est le modèle du client qui lit la liste des outils, à chaque tour, même si aucun ne sert. C'est quoi : le serveur MCP de la billetterie d'un club de foot, écrit en Spring AI pour mon talk sur le TDD avec MCP, dépôt mcp-tdd-spring-ai. Il expose 3 outils : search_match, refund_ticket, exchange_ticket. Contexte : leur nom, leurs paramètres et leur description partent avec chaque requête. Fait : le test R6 montre le catalogue au vrai modèle sans exécuter l'outil, le test R12 chiffre l'appel. Résultat, Haiku 5.5, 19/12/2026 : refund_ticket choisi, 761 tokens d'entrée, 341 en sortie, 0,000209 $ par appel. Sur les 55 appels de measures-v1-haiku.jsonl, l'entrée va de 741 à 765 tokens. Rien de nouveau mesuré pour ce talk. Limite : ces 761 tokens comprennent la consigne et la question. Question suivante : comment écrire un serveur MCP qui ne fait pas exploser ce chiffre ?</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame" style="padding-top:44px">
+    <div class="kicker reveal d1"><span class="tag">2 · LE SERVEUR MCP</span> CE QUI PART À CHAQUE TOUR</div>
+    <h2 class="reveal d2" style="font-size:44px">Trois leviers pour un serveur sobre : moins d'outils, des descriptions justes, un chargement à la demande</h2>
+    <table class="cites reveal d3" style="font-size:23px">
+      <tr><th>levier</th><th>ce que disent les guides (mot pour mot)</th><th>mesuré par moi</th></tr>
+      <tr><td>Peu d'outils, regroupés par usage</td><td><q lang="en">Enabling only the toolsets that you need can help the LLM with tool choice and reduce the context size.</q><span class="s">README du serveur MCP de GitHub, github.com/github/github-mcp-server, lu le 21/12/2026</span></td><td class="m">761 tokens pour 3 outils ; gain d'un catalogue réduit : <span class="red">à mesurer</span></td></tr>
+      <tr><td>Des descriptions courtes, mais justes</td><td><q lang="en">Agents benefit from concise tool descriptions and the ability to filter/paginate results.</q><span class="s">skill mcp-builder, github.com/anthropics/skills, SKILL.md, commit du 28/10/2026</span><q lang="en">Tool descriptions should be as detailed as possible.</q><span class="s">SDK Python d'Anthropic, github.com/anthropics/anthropic-sdk-python, tool_param.py, commit du 04/09/2026</span></td><td class="m">les deux guides tirent en sens inverse ; une description changée : 91 % → 0 % (diapo suivante)</td></tr>
+      <tr><td>Les outils chargés à la demande</td><td><q lang="en">If true, tool will not be included in initial system prompt. Only loaded when returned via tool_reference from tool search.</q><span class="s">champ defer_loading, même fichier tool_param.py</span></td><td class="m">tokens retirés et tours ajoutés : <span class="red">à mesurer</span></td></tr>
+    </table>
+    <p class="def reveal d4" style="font-size:25px">Une recherche d'outils est un tour de plus, et un tour de plus coûte (diapo 4) : à mesurer avant de l'adopter.</p>
+  </div>
+  <aside class="notes">[22:00-24:15] Transition : comment écrire un serveur qui pèse moins chez ses clients ? Contexte : ce qui part à chaque requête, c'est le catalogue. Attendu : des recommandations sourcées, pas de mémoire. Fait : j'ai relu trois guides reconnus le 21/12/2026 et je les cite mot pour mot. Un, peu d'outils : le README du serveur MCP officiel de GitHub, section Tool Configuration : « Enabling only the toolsets that you need can help the LLM with tool choice and reduce the context size. » Deux, les descriptions : la skill mcp-builder d'Anthropic, dépôt anthropics/skills : « Agents benefit from concise tool descriptions and the ability to filter/paginate results. » Mais la documentation du champ description dans le SDK Python d'Anthropic dit l'inverse : « Tool descriptions should be as detailed as possible. » Les deux guides tirent en sens inverse ; ma mesure de la diapo suivante tranche : on raccourcit, mais sous un test. Trois, le chargement à la demande : le champ defer_loading de l'API Messages, documenté dans le même SDK : « If true, tool will not be included in initial system prompt. Only loaded when returned via tool_reference from tool search. » Résultat : je n'ai mesuré que le coût du catalogue complet ; le gain d'un catalogue réduit et celui de la recherche d'outils sont à mesurer, en comptant les tours ajoutés. Le billet d'ingénierie d'Anthropic sur l'écriture d'outils pour les agents a une partie sur l'efficacité en tokens ; je ne l'ai pas relu pour ce talk, je ne le cite donc pas. Note : la skill mcp-builder ajoute aussi « When uncertain, prioritize comprehensive API coverage » : peu d'outils n'est pas un dogme, c'est un compromis à mesurer.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag red">PIÈGE</span> <span class="tag">2 · LE SERVEUR MCP</span> LA DESCRIPTION</div>
+    <h2 class="reveal d2">Une description changée sans test peut casser le choix de l'outil : 91 % de remboursements, puis 0 %</h2>
+    <div class="fil reveal d3">
+      <div><i>contexte</i>la description est ce que le modèle lit pour choisir l'outil</div>
+      <div><i>attendu</i>moins de tokens, le même choix d'outil</div>
+      <div><i>ce que j'ai fait</i>7 demandes de remboursement, 5 fois chacune, avant et après (tests R6 et R7) <span class="b cr">créé</span></div>
+      <div><i>résultat</i>32 sur 35, puis 0 sur 35, avec 17 tests JUnit verts</div>
+    </div>
+    <div class="duo">
+<pre class="code xs reveal d3">@McpTool(name = "refund_ticket", description = """
+    Refunds a purchased ticket.
+<span class="k">-  Use when the fan wants to return their ticket
+-  or can no longer come to the match.</span>
+<span class="g">+  Reserved for matches cancelled by the club.</span>
+    """)</pre>
+      <div class="pct reveal d4"><span class="from">91 %</span><i>→</i><span class="to">0 %</span></div>
+    </div>
+    <p class="def reveal d4">Règle : on ne raccourcit une description que sous un test qui interroge le vrai modèle, au moins 4 bons choix sur 5. En Java : <code>mcp-tool-choice-test</code>, que j'ai créé.</p>
+    <p class="legende reveal d4">Haiku 5.5 : 32 sur 35, puis 0 sur 35 · Sonnet 5.5 : 35 sur 35, puis 0 · mcp-tdd-spring-ai, resultats/SPRING-AI-MESURES.md, section « Catalogue anglais »</p>
+  </div>
+  <aside class="notes">[24:15-26:00] Transition : « des descriptions courtes », disent les guides. Attention. Contexte : la description est ce que le modèle lit pour choisir l'outil. Attendu : le même choix, avec moins de tokens. Fait, dans mon talk MCP : 7 demandes de remboursement, 5 fois chacune, avant et après la réécriture. Résultat : Haiku 5.5, 32 remboursements sur 35 avant, 0 après ; Sonnet 5.5, 35 sur 35 puis 0 ; le code Java n'a pas changé d'une ligne et 17 tests JUnit restaient verts. Le catalogue mesuré, v3, réécrit aussi la description de exchange_ticket. Critère 2 : une économie de tokens qui fait rater l'outil ne compte pas. Règle : raccourcir sous un test qui montre le catalogue au vrai modèle (R6) et répète la demande (R7, au moins 4 sur 5). Le gain en tokens d'un catalogue raccourci n'est pas mesuré. Sources : talks/mcp-tdd-spring-ai/resultats/SPRING-AI-MESURES.md ; summary-v1-haiku.txt, summary-v3-haiku.txt.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame" style="padding-top:44px">
+    <div class="kicker reveal d1"><span class="tag">2 · LE SERVEUR MCP</span> CE QUI RESTE DANS L'HISTORIQUE</div>
+    <h2 class="reveal d2" style="font-size:44px">Une réponse d'outil repart elle aussi à chaque tour : paginez, filtrez, ne renvoyez rien de brut</h2>
+    <div class="duo" style="grid-template-columns:.95fr 1.05fr">
+<pre class="code xs reveal d3"><span class="c">// exemple écrit pour cette diapo, ni dans un dépôt ni mesuré</span>
+@McpTool(name = "search_match",
+   description = "Finds matches by team or date.")
+MatchPage search(
+    @McpToolParam(description = "Team or date") String query,
+    @McpToolParam(description = "Max results, default 20",
+                  required = false) Integer limit,
+    @McpToolParam(description = "Cursor from the last page",
+                  required = false) String cursor) {
+    int size = limit == null ? 20 : limit;
+    return matches.page(query, size, cursor);
+}
+record MatchPage(List&lt;MatchSummary&gt; items,
+                 String nextCursor, boolean hasMore) {}</pre>
+      <table class="cites reveal d4" style="margin-top:20px">
+        <tr><th>levier</th><th>le guide, mot pour mot</th></tr>
+        <tr><td style="width:190px">Paginer</td><td><q lang="en">Always respect the <code>limit</code> parameter</q> · <q lang="en">Default to reasonable limits: 20-50 items is typical</q><span class="s">mcp-builder, reference/mcp_best_practices.md</span></td></tr>
+        <tr><td style="width:190px">Filtrer les champs</td><td><q lang="en">Use this to reduce response size when you only need specific fields</q><span class="s">paramètre fields, README de github-mcp-server</span></td></tr>
+        <tr><td style="width:190px">Format concis</td><td>en Markdown : <q lang="en">Omit verbose metadata</q><span class="s">mcp-builder, reference/mcp_best_practices.md</span></td></tr>
+        <tr><td style="width:190px">Rien de brut</td><td><q lang="en">Design tools that return focused, relevant data.</q><span class="s">mcp-builder, SKILL.md</span></td></tr>
+      </table>
+    </div>
+    <div class="verdict am reveal d4">Verdict serveur MCP : conseils sourcés, piège mesuré ; le gain sur la facture reste à mesurer.</div>
+    <p class="legende reveal d4">ordre de grandeur, banc de Headroom : une recherche de code de 100 résultats pèse 17 199 tokens · guides lus le 21/12/2026</p>
+  </div>
+  <aside class="notes">[26:00-28:00] Transition : le catalogue part à chaque tour ; les réponses des outils aussi, une fois dans l'historique. Contexte : ce qu'un outil renvoie reste dans l'historique et repart à chaque tour suivant ; une recherche de code de 100 résultats pèse 17 199 tokens dans le banc de Headroom. Attendu : une page, les seuls champs utiles, de quoi demander la suite. Fait : les recommandations, mot pour mot, de la référence de la skill mcp-builder d'Anthropic (reference/mcp_best_practices.md, commit du 01/12/2025) : « Always respect the limit parameter », « Default to reasonable limits: 20-50 items is typical », et pour le format Markdown « Omit verbose metadata » ; du serveur MCP de GitHub, le paramètre fields : « Use this to reduce response size when you only need specific fields » ; et de la skill elle-même : « Design tools that return focused, relevant data. » La pagination par curseur est aussi celle de la spécification MCP pour les listes, tools/list compris. Le code de gauche est un exemple écrit pour cette diapo, sur le modèle des annotations du dépôt mcp-tdd-spring-ai ; il n'est pas dans le dépôt et n'a pas été mesuré. Verdict pour le serveur MCP : des conseils sourcés et un piège mesuré ; le gain d'un serveur sobre sur la vraie facture, à qualité égale, est à mesurer d'ici avril : 10 tickets, 3 essais, configuration complète contre allégée.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag red">DÉMO 2</span> <span class="tag">3 · L'AGENT LIVRÉ</span> LE CACHE DE PROMPT</div>
+    <h2 class="reveal d2">Spring AI démarre sans cache de prompt : l'activer ramène 20 tours à 23 % du coût</h2>
+    <div class="fil reveal d3">
+      <div><i>contexte</i>avec Anthropic, la stratégie vaut <code>NONE</code> : le début du prompt est payé plein tarif à chaque tour</div>
+      <div><i>attendu</i>un début de prompt relu en cache, à 10 % du prix</div>
+      <div><i>ce que j'ai fait</i><code>AnthropicCacheOptions</code> de Spring AI, même conversation avec et sans <span class="b ex">existe</span></div>
+      <div><i>résultat</i>0,0822 $ sans cache, 0,0194 $ avec</div>
+    </div>
+    <div class="duo">
+<pre class="code xs reveal d3"><span class="c">// Banc.java, méthode options (valeurs de la démo en dur)</span>
+AnthropicChatOptions.builder()
+    .model("claude-haiku-5-5")
+    .toolCallbacks(tools)
+    .cacheOptions(AnthropicCacheOptions.builder()
+        .strategy(AnthropicCacheStrategy.CONVERSATION_HISTORY)
+        .cacheToolResults(true)
+        .build())
+    .build();</pre>
+<div class="term xs reveal d4"><span class="m">Passage     Stratégie             Coût réel  Réel/sans cache</span>
+none-1      NONE                  0.0822 $   1.000
+ch-false-1  CONVERSATION_HISTORY  0.0194 $   <span class="v">0.235</span>
+ch-true-1   CONVERSATION_HISTORY  0.0166 $   <span class="v">0.213</span>
+<span class="m"># cacheToolResults=false : 15,4 % de l'entrée hors cache</span>
+<span class="m"># cacheToolResults=true  :  0,1 %</span></div>
+    </div>
+    <div class="verdict oui reveal d4">Verdict : baisse, mesurée. Le même prompt est envoyé : seul son prix change.</div>
+    <p class="legende reveal d4">cache-prompt-demo, resultats/mesures.md, Haiku 5.5, 10/12/2026, 261 appels, 0,24 $ · conversation scriptée de 20 tours, 10 outils · <b>github.com/spring-projects/spring-ai</b></p>
+  </div>
+  <aside class="notes">[28:00-31:00] Transition : troisième endroit, l'agent qu'on livre, ici en Java avec Spring AI. Démo 2, une minute trente : la même conversation de 20 tours, sans cache puis avec. C'est quoi : le cache de prompt facture beaucoup moins cher un début de prompt identique à l'octet près ; dans Spring AI 2.1.0, AnthropicCacheOptions, stratégie NONE par défaut (doc Spring AI 2.1.0 ; billet du blog Spring du 27/10/2025, Soby Chacko ; code de la branche principale lu le 20/12/2026). Attendu : une baisse nette avec une option. Résultat, dépôt cache-prompt-demo, 261 appels, 0,24 $, prédictions commitées avant (resultats/PREDICTIONS.md) : coût réel moyen NONE 0,081 $, CONVERSATION_HISTORY 0,019 $, rapport 0,23 ; avec cacheToolResults 0,016 $, 0,21. Avec le réglage par défaut cacheToolResults=false, 15,4 % du coût d'entrée reste plein tarif ; true le ramène à 0,1 %. Critère 2 : le cache ne change pas le prompt envoyé, seulement son prix ; la qualité attendue est la même. Limite : une seule conversation de ce type. Publié : arXiv 2610.34817, 120 pull requests liées au cache de prompt dans 10 agents open source, des erreurs d'intégration souvent silencieuses.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">3 · L'AGENT LIVRÉ</span> LE COMPTEUR</div>
+    <h2 class="reveal d2">Le compteur de Spring AI additionne entrée et cache : la facture qu'on en tire est 4,3 fois trop haute</h2>
+    <div class="fil reveal d3">
+      <div><i>contexte</i>le cache est activé ; je veux suivre la facture dans mon tableau de bord</div>
+      <div><i>attendu</i><code>getPromptTokens()</code> × prix d'entrée = la facture</div>
+      <div><i>ce que j'ai fait</i><code>Tarif.coutReel</code> : un prix par champ <span class="b cr">créé</span></div>
+      <div><i>résultat</i><code>getPromptTokens()</code> : 0,083 $ ; vraie facture : 0,019 $</div>
+    </div>
+    <div class="duo">
+<pre class="code xs reveal d3"><span class="c">// Tarif.java (coutReel), traduit en anglais</span>
+double realCost(CallUsage u) {
+    return u.input()      * inputPerMillion        / MILLION
+         + u.cacheRead()  * inputPerMillion * 0.10 / MILLION
+         + u.cacheWrite() * inputPerMillion * 1.25 / MILLION
+         + u.output()     * outputPerMillion       / MILLION;
+}
+<span class="c">// Spring AI 2.1.0: getPromptTokens() = input + cacheRead + cacheWrite</span>
+<span class="c">// x input price = the bill without cache</span></pre>
+      <table class="rank xs reveal d4">
+        <tr><th>20 tours, cache activé</th><th>coût</th></tr>
+        <tr><td>Σ <code>getPromptTokens()</code> × prix d'entrée</td><td class="red">0,083 $</td></tr>
+        <tr><td>vraie facture, quatre champs</td><td class="green">0,019 $</td></tr>
+        <tr><td>rapport</td><td>4,3</td></tr>
+      </table>
+    </div>
+    <p class="lien reveal d4"><b>cache-prompt-demo</b> : mon dépôt de mesure du cache avec Spring AI 2.1.0 et un vrai modèle</p>
+    <p class="legende reveal d4">lecture du cache à 0,1 fois le prix d'entrée, écriture à 1,25 fois · prix de référence du 03/11/2026, à revérifier · README, section 1, et resultats/RESULTATS.md, prédiction 1</p>
+  </div>
+  <aside class="notes">[31:00-33:15] Transition : le cache est activé ; vous ouvrez votre tableau de bord, et l'économie n'y est pas. Contexte : l'API renvoie, pour chaque message, quatre nombres : l'entrée non cachée, la lecture du cache, l'écriture du cache, la sortie. Une lecture de cache coûte un dixième du prix d'entrée, une écriture 1,25 fois. Pourquoi j'ai créé un outil : dans Spring AI 2.1.0, getPromptTokens() additionne l'entrée, la lecture et l'écriture du cache (vérifié dans AnthropicChatModel au tag v2.1.0 ; la somme égale au token près input plus cache_read plus cache_creation sur chaque passage). Un tableau de bord qui multiplie ce nombre par le prix d'entrée affiche donc le coût sans cache. Ce que j'ai fait : Tarif.java, méthode coutReel, dans le dépôt cache-prompt-demo : un prix par champ. Résultat, sur une conversation de 20 tours avec le cache activé : 0,083 $ au compteur, 0,019 $ de vraie facture, 4,3 fois moins. Le compteur cache l'économie, et il cacherait de même une surtaxe, des écritures de cache jamais relues. Toutes les factures de ce talk sont calculées ainsi. Sources : talks/cache-prompt-demo/README.md, section 1 ; resultats/RESULTATS.md, prédiction 1 ; tarif Haiku 5.5 du banc, 0,10 $ et 0,50 $ par million, référence du 03/11/2026.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">3 · L'AGENT LIVRÉ</span> L'ORDRE DES OUTILS</div>
+    <h2 class="reveal d2">Entre deux démarrages, l'ordre des <code>@Tool</code> peut changer : le cache est alors réécrit au lieu d'être relu</h2>
+    <div class="fil reveal d3">
+      <div><i>contexte</i>le cache ne relit qu'un début de prompt identique ; la liste des outils en fait partie</div>
+      <div><i>attendu</i>une nouvelle instance relit le cache de la précédente</div>
+      <div><i>ce que j'ai fait</i>30 démarrages de la JVM, puis 30 en natif, et j'ai comparé l'ordre des outils <span class="b cr">créé</span></div>
+      <div><i>résultat</i>2 ordres sur 30 en JVM (24 et 6 fois), un troisième en natif</div>
+    </div>
+    <div class="duo">
+      <table class="rank xs reveal d3" style="font-size:28px">
+        <tr><th>démarrage, cache encore chaud</th><th>tokens relus</th><th>réécrits</th></tr>
+        <tr><td>ordre déjà vu</td><td class="green">5 859</td><td>0</td></tr>
+        <tr><td>nouvel ordre</td><td>0</td><td class="red">5 859</td></tr>
+      </table>
+      <p class="def reveal d4" style="font-size:29px">Java ne garantit pas l'ordre des méthodes d'une classe, et <code>MethodToolCallbackProvider</code> ne les trie pas. <b>Triez vos outils par nom.</b></p>
+    </div>
+    <div class="verdict am reveal d4">Verdict : petit coût, environ 0,0007 $ par réécriture ; l'effet du tri de bout en bout reste à mesurer.</div>
+    <p class="legende reveal d4">cache-prompt-demo, resultats/mesures.md · Haiku 5.5, Spring AI 2.1.0, code relu le 12/12/2026</p>
+  </div>
+  <aside class="notes">[33:15-35:30] Transition : dernier détail de l'agent livré, et il est propre à Java. Contexte : le cache ne relit qu'un début de prompt identique, et la liste des outils en fait partie. Attendu : après un déploiement, la nouvelle instance relit le cache. Fait : 30 démarrages de la JVM : deux ordres, 24 fois l'un, 6 fois l'autre ; en natif, un seul ordre, différent des deux. Pourquoi : getDeclaredMethods ne garantit aucun ordre, et MethodToolCallbackProvider ne trie pas. Résultat : un ordre déjà vu relit 5 859 tokens ; un nouvel ordre en relit 0 et en réécrit 5 859. Soyons honnêtes : le coût est faible, environ 0,0007 $ par réécriture au prix du banc. L'intérêt est surtout de garder un taux de relecture lisible après chaque déploiement. Trier par nom rend l'ordre stable par construction ; l'effet de bout en bout n'est pas mesuré. Sources : cache-prompt-demo, resultats/mesures.md ; deck I13-cache-de-prompt.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag red">À PHOTOGRAPHIER</span> LA LISTE DE CONTRÔLE</div>
+    <h2 class="reveal d2">La liste de contrôle, endroit par endroit : ce qui baisse, ce qui ne baisse pas, ce qui reste à mesurer</h2>
+    <table class="toolbox reveal d3" style="font-size:25px;margin-top:26px">
+      <tr><th style="width:270px">où</th><th class="green">baisse, mesuré</th><th class="red">ne baisse pas, mesuré</th><th>à mesurer d'ici avril</th></tr>
+      <tr><td>1 · le poste</td><td>—</td><td>shunt : 0 délégation sur 30 essais<br>8 méthodes : aucune moins chère à qualité égale</td><td>désinstaller plugins et outils · Headroom, à tâche égale · LEARNINGS.md et IMPOSSIBLE.md</td></tr>
+      <tr><td>2 · le serveur MCP</td><td>—</td><td>changer une description sans test : 91 % → 0 % de bons choix</td><td>moins d'outils · chargement différé · réponses paginées</td></tr>
+      <tr><td>3 · l'agent livré</td><td><b>cache de prompt : 23 % du coût</b> sur 20 tours<br><code>cacheToolResults(true)</code> : 21 %</td><td>suivre <code>getPromptTokens()</code> : 4,3 fois trop haut</td><td>trier les <code>@Tool</code> par nom</td></tr>
+    </table>
+    <p class="def reveal d4" style="font-size:32px;margin-top:40px">Une seule recette baisse la facture, preuve à l'appui : le cache. Pour les autres, mesurez chez vous avant de les garder.</p>
+  </div>
+  <aside class="notes">[35:30-37:30] Transition depuis l'ordre des outils : trois endroits, une photo. Je lis les colonnes. Ce qui baisse, mesuré : le cache de prompt de Spring AI, 23 % du coût sur 20 tours, 21 % avec cacheToolResults à true. Ce qui ne baisse pas, mesuré : shunt, qui n'a jamais délégué sur ces questions ; les 8 méthodes, dont aucune n'est moins chère à qualité égale. Deux pièges : changer une description sans test, et suivre la facture avec getPromptTokens(). Ce qui reste à mesurer d'ici avril, avec un protocole commité avant : désinstaller, Headroom à tâche égale, les fichiers de leçons, le serveur MCP sobre, le tri des outils. Si une mesure me contredit, je le dirai.</aside>
+</section>
+
+<section class="slide close">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">LUNDI</span></div>
+    <h2 class="reveal d2">Lundi : comptez la vraie facture avant d'installer une recette</h2>
+    <ol class="steps reveal d3" style="font-size:34px">
+      <li><b>Comptez</b> la vraie facture, depuis les quatre champs</li>
+      <li><b>Votre agent :</b> activez le cache de prompt, triez vos <code>@Tool</code> par nom</li>
+      <li><b>Votre serveur MCP :</b> testez le choix de l'outil avant de raccourcir une description</li>
+      <li><b>Votre poste :</b> pour chaque recette, 10 de vos cas, 3 essais, avec et sans, à qualité égale</li>
+    </ol>
+  </div>
+  <div class="foot"><span>mekkiamiri.github.io · github.com/headroomlabs-ai/headroom · SalehB1/shunt-anywhere · addyosmani/agent-skills</span><span>Merci</span></div>
+  <aside class="notes">[37:30-40:00] Transition depuis la liste de contrôle : la liste est longue ; lundi, quatre gestes. Un : comptez la vraie facture, depuis les quatre champs, jamais depuis getPromptTokens(). Deux, dans votre agent : activez le cache, c'est la seule baisse que j'ai mesurée, et triez vos outils par nom. Trois, dans votre serveur MCP : testez le choix de l'outil avant de raccourcir une description. Quatre, sur votre poste : pour toute recette, y compris les miennes, 10 de vos cas, 3 essais, avec et sans, le coût divisé par les tâches réussies ; en dessous de 14 à 22 % d'écart, gardez la configuration la plus simple. Retour au début : 776 tokens de réponse, 191 300 envoyés. Merci. [40:00-45:00] Questions. « 3 essais, ça ne prouve rien » : vrai pour les petits écarts, je n'affirme que celui de Superpowers, 1,57 fois l'agent seul. « Un seul modèle, une seule appli » : oui, un classement guidé et un second modèle sont prévus d'ici avril. « Vous n'avez pas mesuré Headroom à tâche égale » : exact, je montre son compteur et je cite Quesma sur un autre outil. « Les prix changent » : ils sont en paramètre.</aside>
+</section>
+</main>
+</div>
+<div class="deck-controls"><span class="counter" id="counter">1 / 20</span></div>
+<div class="notes-panel" id="notesPanel"><div class="t" id="notesTitle">Notes</div><div id="notesText"></div></div>
+<script src="../commun/deck.js"></script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Votre agent sait chercher : RAG, graphe, mémoire, ou rien du tout ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../commun/deck.css">
+<style>
+.slide code{font-family:var(--font-mono);font-size:.86em;background:#e9e4d8;padding:0 6px}
+.slide pre code{background:none;padding:0;font-size:1em}
+.slide h2{font-size:54px}
+.txt{font-size:34px;line-height:1.35;margin-top:24px;max-width:1700px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:10px;align-items:start}
+.duo > *{min-width:0}
+.duo pre.code,.duo .term{margin-top:20px}
+pre.code.xs{font-size:19px;line-height:1.42;padding:18px 24px;box-shadow:8px 8px 0 var(--ink)}
+.term.xs{font-size:19px;line-height:1.45;padding:18px 24px;margin-top:20px;white-space:pre-wrap}
+.term .r{color:#ff8a70;font-weight:700}
+.term .v{color:#7fd6a4;font-weight:700}
+.legende{font-family:var(--font-mono);font-size:20px;color:var(--muted);margin-top:14px}
+.slide table.rank.xs{font-size:26px;margin-top:20px}
+.slide table.rank.xs th{font-size:19px;padding:0 14px 8px}
+.slide table.rank.xs td{padding:8px 14px}
+table.rank td.l{text-align:left}
+table.rank tr.hl td{background:#f6dcd5}
+.slide table.rank.xs.tight td{padding:5px 14px}
+table.rank tr.ok td{background:#d8ecdf}
+.def{font-size:30px;line-height:1.35;margin-top:20px;padding:12px 24px;border-left:8px solid var(--ink);background:#fff}
+.slot{position:relative;margin-top:18px;width:1740px;height:300px;border:3px solid var(--ink);box-shadow:12px 12px 0 var(--ink);background:#1e1f22;overflow:hidden}
+.slot video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#1e1f22}
+.slot video:not([src]){display:none}
+.slot .term{margin:0;height:100%;font-size:21px}
+.slide.tool .frame{padding:56px 90px 40px}
+.slide.tool h2{font-size:50px;margin-top:12px;max-width:1740px}
+.fil{display:grid;grid-template-columns:1fr 1fr 1.15fr 1fr;margin-top:18px;border:3px solid var(--ink);background:#fff}
+.fil div{padding:9px 16px;font-size:22px;line-height:1.28;border-right:2px solid var(--rule)}
+.fil div:last-child{border-right:0}
+.fil i{display:block;font-style:normal;font-family:var(--font-mono);font-size:15px;color:var(--muted);margin-bottom:3px}
+.b{display:inline-block;font-family:var(--font-mono);font-size:15px;font-weight:700;padding:0 7px;margin-left:6px;border:2px solid currentColor;vertical-align:2px}
+.b.ex{color:var(--green)}.b.cr{color:var(--ink)}.b.pr{color:var(--red)}
+.toolbox{width:100%;border-collapse:collapse;margin-top:18px;font-size:21px}
+.toolbox th{font-family:var(--font-mono);font-size:17px;color:var(--muted);text-align:left;padding:0 12px 8px;border-bottom:4px solid var(--ink)}
+.toolbox td{padding:8px 12px;border-bottom:2px solid var(--rule);vertical-align:top;line-height:1.26}
+.toolbox td:first-child{font-weight:800}
+.toolbox code{font-size:.82em}
+.toolbox .trou{color:var(--red);font-weight:700}
+.pct{display:flex;align-items:baseline;gap:40px;margin-top:30px}
+.pct span{font-size:130px;font-weight:900;line-height:1}
+.pct .from{color:var(--green)} .pct .to{color:var(--red)}
+.pct i{font-style:normal;font-size:70px;color:var(--muted)}
+.verdict{display:inline-block;margin-top:16px;font-size:25px;font-weight:800;padding:6px 18px;border:3px solid var(--ink);background:#fff}
+.verdict.non{color:var(--red);border-color:var(--red)}
+.verdict.oui{color:var(--green);border-color:var(--green)}
+.verdict.am{color:var(--muted);border-color:var(--muted)}
+.lien{font-family:var(--font-mono);font-size:20px;color:var(--ink);margin-top:10px}
+.lien b{font-weight:700}
+.crit{display:grid;grid-template-columns:1fr 1fr 1fr;gap:28px;margin-top:30px}
+.crit div{border:3px solid var(--ink);background:#fff;padding:20px 24px;font-size:27px;line-height:1.32;box-shadow:8px 8px 0 var(--ink)}
+.crit i{display:block;font-style:normal;font-family:var(--font-mono);font-size:19px;color:var(--muted);margin-bottom:8px}
+.crit b{display:block;font-size:31px;margin-bottom:8px}
+.prov{display:inline-block;font-family:var(--font-mono);font-size:19px;font-weight:700;color:var(--red);border:2px solid var(--red);padding:2px 10px;margin-top:10px}
+.cites{width:100%;border-collapse:collapse;margin-top:16px;font-size:21px}
+.cites th{font-family:var(--font-mono);font-size:16px;color:var(--muted);text-align:left;padding:0 10px 6px;border-bottom:4px solid var(--ink)}
+.cites td{padding:8px 10px;border-bottom:2px solid var(--rule);vertical-align:top;line-height:1.26}
+.cites td:first-child{font-weight:800;width:300px}
+.cites q{font-style:italic;quotes:"« " " »"}
+.cites .s{display:block;font-family:var(--font-mono);font-size:14px;color:var(--muted);margin-top:3px}
+.cites .m{font-family:var(--font-mono);font-size:17px}
+.trois{display:grid;grid-template-columns:1fr 1fr 1fr;gap:24px;margin-top:22px}
+.trois div{border:3px solid var(--ink);background:#fff;padding:16px 20px;font-size:22px;line-height:1.3}
+.trois h3{font-size:27px;margin:0 0 10px}
+.trois ul{margin:0;padding-left:22px}
+.trois li{margin-bottom:8px}
+.trois .ok{border-color:var(--green);box-shadow:8px 8px 0 var(--green)}
+.trois .ok h3{color:var(--green)}
+.trois .ko{border-color:var(--red);box-shadow:8px 8px 0 var(--red)}
+.trois .ko h3{color:var(--red)}
+.trois .am{box-shadow:8px 8px 0 var(--muted)}
+.trois .am h3{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Mode édition (E)">Éditer</button>
+<div class="deck-viewport">
+<main class="deck-stage" id="deckStage">
+
+<section class="slide title-slide">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">CONFÉRENCE</span> 45 MIN · 40 MIN DE TALK, 5 DE QUESTIONS</div>
+    <div><h1 class="reveal d2" id="titre-talk" style="font-size:112px">Votre agent sait chercher : RAG, graphe, mémoire, ou rien du tout ?</h1></div>
+    <div class="meta reveal d4"><div class="who">Mekki Amiri</div><div class="where">dix critères, un banc de 20 questions<br>un arbre de décision</div></div>
+  </div>
+  <aside class="notes">[00:00-00:45] Bonjour. Une question que je reçois chaque mois : « on fait un RAG ? ». Aujourd'hui l'agent cherche déjà seul. Alors la question change : que faut-il lui ajouter, et peut-être rien. Je pose des critères, je passe chaque option dessus, et vous repartez avec un banc et un arbre de décision. Je dis à chaque fois si c'est mesuré par moi, publié par d'autres, ou à mesurer.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">LE CONTEXTE</span> L'EXEMPLE DE TOUT LE TALK</div>
+    <h2 class="reveal d2">Bob, développeur, pose deux questions à son agent : une sur la doc, une sur le code</h2>
+    <div class="crit reveal d3" style="grid-template-columns:1fr 1fr;margin-top:50px">
+      <div style="font-size:33px"><i>la doc · Confluence, le wiki de l'entreprise</i><b style="font-size:40px">« Quelle version de Java impose le socle ? »</b>L'agent lit Confluence par un <b style="display:inline;font-size:33px">serveur MCP</b>, au nom de Bob.</div>
+      <div style="font-size:33px"><i>le code · le dépôt Git</i><b style="font-size:40px">« Qui appelle ce service ? »</b>L'agent cherche avec <b style="display:inline;font-size:33px">grep</b> et lit les fichiers.</div>
+    </div><p class="def reveal d4" style="font-size:38px;margin-top:36px">Il cherche, il lit, il recommence. <b>Rien n'est copié à l'avance.</b></p><p class="legende reveal d4">équipe et pages fictives · MCP : le protocole qui branche des outils sur un agent</p>
+  </div>
+  <aside class="notes">[00:45-02:30] Transition depuis le titre : voici l'exemple qui nous suit jusqu'à la fin. Contexte : Confluence, l'outil où les équipes écrivent leur doc, et le dépôt Git. Bob ne cherche plus lui-même, il demande à un agent. Attendu : la bonne réponse, avec la page ou le fichier qui la prouve. Ce que fait l'agent, sans rien installer de plus : pour la doc, un serveur MCP qui cherche et lit Confluence avec les droits de Bob ; pour le code, grep et lecture de fichiers. Rien n'est copié à l'avance. Transition : si l'agent trouve seul, à quoi servirait une copie préparée ?</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">LA QUESTION</span> CINQ OPTIONS</div>
+    <h2 class="reveal d2">La question n'est plus « RAG ou MCP » : que faut-il ajouter à un agent qui cherche déjà ?</h2>
+<table class="toolbox reveal d3" style="font-size:30px;margin-top:30px"><tr><th style=width:330px>option</th><th>ce que c'est</th><th>ce qu'on en attend</th></tr><tr><td>rien</td><td>l'agent lit la source, ou tout le corpus tient dans son contexte</td><td>la réponse, sans rien maintenir</td></tr><tr><td>index vectoriel</td><td>une copie découpée, cherchée par le sens</td><td>trouver la page sans le mot exact</td></tr><tr><td>index hybride</td><td>la même copie, cherchée par les mots <b>et</b> par le sens</td><td>garder aussi le mot exact</td></tr><tr><td>graphe</td><td>des nœuds et des liens : qui appelle quoi</td><td>suivre les relations</td></tr><tr><td>mémoire</td><td>ce que l'agent a déjà trouvé ou décidé</td><td>ne pas tout rechercher à chaque fois</td></tr></table><p class="def reveal d4" style="font-size:32px;margin-top:36px"><b>MCP n'est pas une recherche</b>, c'est une prise : derrière, la recherche peut se faire par les mots ou par le sens. La vraie différence : <b>lire la source, ou chercher dans une copie</b> à tenir à jour.</p>
+  </div>
+  <aside class="notes">[02:30-04:30] Transition : avant de choisir, nommons les options. Une confusion à lever d'abord : RAG ne veut pas dire « recherche par le sens », et MCP ne veut pas dire « recherche par les mots ». MCP est la prise qui branche un outil sur l'agent ; derrière, il peut y avoir la recherche de Confluence, qui cherche des mots, ou un index vectoriel. Et dans un index vectoriel, qui sait que « reçu » est proche de « facture » ? Ni le LLM, ni les métadonnées : un petit modèle à part, le modèle d'embeddings, qui transforme chaque texte en nombres. Rien : c'est une vraie option ; l'agent lit la source, ou bien le corpus est assez petit pour être chargé en entier. L'index vectoriel : une copie découpée en morceaux, cherchée par le sens ; c'est le RAG que tout le monde connaît. L'hybride : la même copie, cherchée aussi par les mots exacts. Le graphe : des nœuds, classes et méthodes, et des liens, appels et imports. La mémoire : ce que l'agent a déjà trouvé, ou une décision déjà prise. Les quatre dernières sont des copies : elles ont un coût d'entretien. Transition : ceux qui construisent les agents de code ont déjà répondu. Ils ne sont pas d'accord.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">LA CONTRADICTION</span> DEUX ÉDITEURS D'AGENTS DE CODE</div>
+    <h2 class="reveal d2">L'un a jeté son index, l'autre le garde à côté de grep : les éditeurs tranchent à l'opposé</h2>
+    <div class="duo" style="margin-top:24px"><div><p class="txt reveal d3"><b class="red">Sans index</b></p><div class="quote reveal d3" lang="en" style="font-size:31px;margin-top:22px">« In our testing we found that agentic search out-performed RAG for the kinds of things people use Code for. »<span class="src">Boris Cherny, équipe de Claude Code, Hacker News, 24/02/2025</span></div><div class="quote reveal d3" lang="en" style="font-size:31px;margin-top:22px">« This was just vibes, so internal vibes. There's some internal benchmarks also, but mostly vibes. »<span class="src">le même, podcast Latent Space, 07/05/2025</span></div></div><div><p class="txt reveal d3"><b class="green">Avec index, en plus de grep</b></p><div class="quote reveal d3" lang="en" style="font-size:31px;margin-top:22px">« Achieving on average 12.5% higher accuracy in answering questions (6.5%–23.5% depending on the model). »<span class="src">Cursor, « Improving agent with semantic search », 06/11/2025</span></div><div class="quote reveal d3" lang="en" style="font-size:31px;margin-top:22px">« Our agent makes heavy use of grep as well as semantic search, and the combination of these two leads to the best outcomes. »<span class="src">même page</span></div></div></div>
+  </div>
+  <aside class="notes">[04:30-06:15] Transition depuis les options : deux équipes qui construisent des agents de code, deux réponses. À gauche, sans index : la recherche par l'agent a battu le RAG, dit Boris Cherny ; et quand on lui demande sur quel banc : « mostly vibes ». Ses deux autres raisons : le code change plus vite que l'index, et l'index est un endroit de plus à protéger. À droite, Cursor : 12,5 % de justesse en plus, en gardant la recherche sémantique à côté de grep. Les deux peuvent avoir raison, chacun chez soi. La page de Cursor a été lue sur une copie archivée le 18/12/2026 : à relire en direct avant la scène. Transition : qui croire ? Regardons ce que chaque preuve mesure.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">LA CONTRADICTION</span> CE QUE MESURE CHAQUE PREUVE</div>
+    <h2 class="reveal d2">Aucune de ces preuves ne se rejoue chez vous : ce sont leurs critères, pas les vôtres</h2>
+<table class="toolbox reveal d3" style="font-size:30px;margin-top:30px"><tr><th style=width:430px>qui</th><th>sa preuve</th><th>peut-on la rejouer ?</th></tr><tr><td>Claude Code, sans index</td><td>des impressions, « mostly vibes »</td><td><span class="red">non</span></td></tr><tr><td>Cursor, avec index</td><td>un banc privé et un test en production</td><td><span class="red">non</span></td></tr><tr><td>Codebase-Memory, un graphe</td><td>un banc de 31 dépôts, par les auteurs de l'outil</td><td>sur leurs dépôts</td></tr><tr><td>étude SWE-QA</td><td>un banc public : la recherche sémantique répond juste à 65,2 %, contre 46,2 % pour un agent grep</td><td><span class="green">oui</span>, mais pas sur votre code</td></tr></table><p class="def reveal d4" style="font-size:36px;margin-top:36px">Choisir sur leur parole, c'est hériter de leur critère. Il vous faut <b>les vôtres, mesurés sur vos questions</b>.</p><p class="legende reveal d4">arXiv 2603.27277 (28/03/2026) · arXiv 2608.01507 (02/08/2026)</p>
+  </div>
+  <aside class="notes">[06:15-08:00] Transition : reprenons chaque preuve. Attendu : une preuve qu'on peut refaire sur son wiki et son code. Claude Code : des impressions. Cursor : un banc privé et un A/B en production. Codebase-Memory : un banc sérieux, mais écrit par les auteurs de l'outil. SWE-QA : un banc public, et là l'index gagne, 65,2 % contre 46,2 %. Je ne dis pas que ces preuves sont fausses ; je dis qu'elles répondent à leur question. C'est la tension du talk : choisir sur leur parole, c'est hériter de leur critère. Transition : la littérature d'évaluation a déjà écrit les critères.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">LES CRITÈRES</span> DIX, TIRÉS DE LA LITTÉRATURE</div>
+    <h2 class="reveal d2">Dix critères pour juger une recherche : aucun éditeur ne les mesure tous</h2>
+    <div class="trois reveal d3" style="margin-top:36px">
+      <div style="font-size:31px"><h3 style="font-size:36px">La réponse</h3><ul><li><b>justesse</b></li><li><b>couverture</b> : les bonnes pages sont ramenées</li><li><b>fraîcheur</b></li></ul></div>
+      <div style="font-size:31px"><h3 style="font-size:36px">Le prix</h3><ul><li><b>coût</b> par bonne réponse</li><li><b>latence</b></li><li><b>exploitation</b> : ce qu'il faut faire tourner</li><li><b>gouvernance</b> des droits</li></ul></div>
+      <div style="font-size:31px"><h3 style="font-size:36px">Vos questions</h3><ul><li><b>volume</b> du corpus</li><li>questions par le <b>sens</b></li><li>questions de <b>relations</b></li></ul></div>
+    </div><p class="def reveal d4" style="font-size:34px;margin-top:36px">Les deux premières familles jugent l'option. La troisième décrit <b>votre terrain</b>.</p><p class="legende reveal d4">RAGAS, arXiv 2309.15217 · ARES, 2311.09476 · RGB, 2309.01431 · MultiHop-RAG, 2401.15391 · LongMemEval, 2410.10813</p>
+  </div>
+  <aside class="notes">[08:00-09:30] Transition : ces dix critères ne sont pas les miens, ils viennent des bancs et des articles d'évaluation : RAGAS, ARES, RGB pour la qualité ; MultiHop-RAG pour les relations ; LongMemEval pour la mémoire. Trois familles. La réponse : est-elle juste, les bonnes pages sont-elles ramenées, est-elle à jour. Le prix : combien elle coûte, en combien de temps, ce qu'il faut faire tourner, et qui a le droit de lire. Vos questions : la taille du corpus, les questions sans le mot exact, les questions qui enchaînent plusieurs pages. Je les prends par groupes. Transition : commençons par le plus attendu, la réponse est-elle juste ?</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">CRITÈRES 1 ET 2</span> JUSTESSE, COUVERTURE</div>
+    <h2 class="reveal d2">La justesse se mesure sans modèle juge : la bonne page est-elle ramenée, la réponse contient-elle l'attendu ?</h2>
+<div class="fil reveal d3"><div><i>contexte</i>pas envie de payer un modèle pour en noter un autre</div><div><i>attendu</i>une note que je peux recalculer</div><div><i>ce que j'ai fait</i>une ligne par question : réponse attendue, et page qui la prouve <span class="b cr">créé</span></div><div><i>résultat</i>notation rapide, mais à relire en cas de doute</div></div>    <div class="duo"><pre class="code xs reveal d3" style="font-size:20px">{"id":"R1","type":"RELATION_TYPEE",
+ "question":"Quelle décision remplace l'ADR-001 ?",
+ "attendues":["ADR-007","outbox"],
+ "preuve":["ADR-001 Kafka","ADR-007 Outbox"]}</pre>
+    <p class="def reveal d4" style="font-size:30px">Le piège que j'ai rencontré : la réponse « OpenJPA, <b>et non EclipseLink</b> » était notée juste quand on attendait EclipseLink. Une notation par mots-clés <b>ne voit pas la négation</b>.</p></div><p class="legende reveal d4">second-cerveau-graphe-demo, questions-exemple.jsonl, ligne réelle · legacy-context-bench, RESULTATS-TEMOIN.md, 13/12/2026</p>
+  </div>
+  <aside class="notes">[09:30-11:00] Transition : premier groupe, la réponse. Contexte : beaucoup d'outils notent une réponse avec un autre modèle ; c'est payant et ça bouge. Attendu : une note que je recalcule. Fait : une ligne JSON par question, avec les formes attendues et la page qui prouve la réponse. La couverture : la page attendue est-elle dans les pages ramenées ? RAGAS appelle ça le context recall. La justesse : la réponse contient-elle une forme attendue ? Le piège, appris à mes dépens : une notation par mots-clés crédite une négation. Donc je relis à la main les désaccords. Transition : mais une bonne réponse ne prouve pas que l'agent a lu quoi que ce soit.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">CRITÈRE 1</span> LE TÉMOIN SANS OUTILS</div>
+    <h2 class="reveal d2">Avant de comparer des outils, retirez-les : sur un projet connu, le modèle répond de mémoire</h2>
+<div class="fil reveal d3"><div><i>contexte</i>Apache Roller : un moteur de blog Java open source, environ 70 000 lignes</div><div><i>attendu</i>30 à 55 % de bonnes réponses sans outils, écrit avant la mesure</div><div><i>ce que j'ai fait</i>les mêmes questions, sans accès au code <span class="b cr">créé</span></div><div><i>résultat</i>mon premier jeu mesurait la mémoire du modèle</div></div>    <table class="rank xs reveal d3" style="font-size:34px;margin-top:34px"><tr><th>Apache Roller, deux passages</th><th>de mémoire, sans outils</th><th>avec grep</th></tr>
+    <tr><td>20 questions</td><td class="red">95 % et 100 %</td><td>97 % et 97 %</td></tr><tr><td>10 questions difficiles</td><td>58 % et 73 %</td><td class="green">100 % et 95 %</td></tr></table><p class="def reveal d4" style="font-size:34px;margin-top:36px">Règle : ne gardez que les questions que le modèle <b>rate</b> sans outils.</p><p class="legende reveal d4">legacy-context-bench, RESULTATS-TEMOIN.md, 13/12/2026 · notation par mots-clés ; relue par un juge, la première ligne descend jusqu'à 70 %</p>
+  </div>
+  <aside class="notes">[11:00-12:30] Transition : une bonne réponse ne prouve pas que l'agent a lu. Contexte : Apache Roller, un moteur de blog Java open source, environ 70 000 lignes, figé à un commit. Attendu, écrit et commité avant : 30 à 55 % de bonnes réponses de mémoire. Fait : les mêmes questions, sans aucun outil. Résultat : 95 et 100 % sur le premier jeu ; 70 à 100 % selon la notation. Mon banc ne mesurait pas la recherche, il mesurait la mémoire du modèle. Sur dix questions difficiles, 58 et 73 % de mémoire, contre 100 et 95 % avec grep : là, on mesure quelque chose. Sur votre wiki interne, le modèle ne connaît rien, mais passez quand même le témoin : il coûte quelques centimes. Transition : une réponse juste a aussi un prix.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">CRITÈRES 4 ET 5</span> COÛT, LATENCE</div>
+    <h2 class="reveal d2">Le coût se compte par bonne réponse : une option moins chère peut être moins juste</h2>
+<table class="toolbox reveal d3" style="font-size:30px;margin-top:30px"><tr><th style=width:440px></th><th>justesse</th><th>coût</th><th>statut</th></tr><tr><td>agent seul, grep, sur Roller</td><td>96 à 97 %</td><td>0,047 $ et 15 s par question</td><td><span class="green"><b>mesuré</b></span></td></tr><tr><td>graphe de code (Codebase-Memory)</td><td>83 %, contre 92 % pour l'agent qui explore les fichiers</td><td>dix fois moins de tokens</td><td><b>publié</b>, par ses auteurs</td></tr><tr><td>recherche sémantique (SWE-QA)</td><td>65,2 %, contre 46,2 % pour un agent grep</td><td>moins de la moitié du coût</td><td><b>publié</b></td></tr></table><p class="def reveal d4" style="font-size:34px;margin-top:36px">Trois bancs différents : ces chiffres <b>ne se comparent pas entre eux</b>. Seule la comparaison sur une même ligne compte.</p><p class="legende reveal d4">legacy-context-bench, 17/11/2026 · arXiv 2603.27277 · arXiv 2608.01507</p>
+  </div>
+  <aside class="notes">[12:30-14:00] Transition : deuxième groupe, le prix. Mon point de départ, mesuré : l'agent seul sur Roller répond juste à 96 ou 97 % des questions, pour 4,7 centimes de dollar et 15 secondes par question. Publié : un graphe de code promet dix fois moins de tokens, mais répond moins juste, 83 contre 92 %. Et sur SWE-QA, la recherche sémantique est plus juste et deux fois moins chère. Attention, trois bancs différents : ne comparez pas les lignes entre elles. L'unité utile, c'est le coût par bonne réponse, chez vous. Transition : une réponse juste et peu chère peut être fausse demain.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag red">DÉMO</span> <span class="tag ">CRITÈRES 3 ET 7</span> FRAÎCHEUR, GOUVERNANCE</div>
+    <h2 class="reveal d2">RAG et MCP appliquent tous deux les droits ; dans une copie, un droit retiré s'applique avec retard</h2>
+<div class="fil reveal d3"><div><i>contexte</i>la page « Budget 2027 », ouverte à tous lors de la copie, est ensuite réservée aux RH</div><div><i>attendu</i>Bob ne la reçoit plus</div><div><i>ce que j'ai fait</i>un test pose la même question à la source et à l'index, au nom de Bob <span class="b cr">créé</span></div><div><i>résultat</i>rouge avant la resynchronisation, vert après</div></div>    <div class="duo"><div class="term xs reveal d3" style="font-size:20px"><span class="p">$</span> ./scripts/demo-derive.sh non
+relecture des droits après le retrait : non
+[index qui recopie les droits, après le retrait]
+  but found these extra elements:
+  <span class="r">["Budget 2027"]</span>
+<span class="r">ROUGE : une copie rend encore à Bob
+une page que la source lui refuse</span>
+
+<span class="p">$</span> ./scripts/demo-derive.sh oui
+<span class="v">VERT : après relecture, aucune copie
+ne rend à Bob la page retirée</span></div>
+    <div><div class="quote reveal d3" lang="en" style="font-size:31px;margin-top:22px">« Permission refresh doesn't provide immediate revocation or a corpus-wide freshness SLA »<span class="src">Microsoft Learn, Azure AI Search, page mise à jour le 16/12/2026</span></div><p class="def reveal d4" style="font-size:29px">À la source, le retrait compte au prochain appel. Dans une copie, <b>à la prochaine synchronisation</b>. Mettez ce test en CI.</p></div></div><p class="legende reveal d4">rag-confluence-demo, sortie abrégée du 21/12/2026, faux Confluence local, sans réseau ni modèle · délai sur un vrai connecteur : à mesurer</p>
+  </div>
+  <aside class="notes">[14:00-16:30] Transition : le temps. C'est la seule diapo sur les droits. Contexte : RAG et MCP savent tous deux appliquer les droits ; la différence est le délai. Exemple : la page Budget 2027 est ouverte à tous quand l'index est rempli ; juste après, elle est réservée aux RH. Attendu : Bob ne la reçoit plus. Démo, une minute : le même test, la même question, le même utilisateur, posée à la source et à l'index ; l'index ne doit rien rendre de plus. Sans relecture des droits : rouge, l'index rend encore le budget. Après resynchronisation : vert. Microsoft l'écrit pour son propre index : pas de révocation immédiate, pas de délai garanti. Le même test a trouvé un autre défaut : le chargeur Confluence de LangChain ne lit pas les restrictions des pages mères ; un correctif est prêt, pas encore déposé. Limite : un faux Confluence ; le délai d'un vrai connecteur reste à mesurer. Transition : les critères suivants ne jugent pas l'outil, ils décrivent vos questions.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">CRITÈRES 8, 9 ET 10</span> VOTRE TERRAIN</div>
+    <h2 class="reveal d2">Trois critères décrivent vos questions : la taille du corpus, le mot qui manque, le nombre de sauts</h2>
+<table class="toolbox reveal d3" style="font-size:32px;margin-top:30px"><tr><th style=width:230px>critère</th><th>l'exemple</th><th>ce que ça met en difficulté</th></tr><tr><td>volume</td><td>l'espace KAFKA du Confluence d'Apache : environ 1 700 pages</td><td>tout charger dans le contexte</td></tr><tr><td>sens</td><td>Bob demande « archiver sur un stockage moins cher », la page dit « tiered storage »</td><td>grep et la recherche de Confluence, qui cherchent des mots</td></tr><tr><td>relations</td><td>« Quelle table écrit cette classe ? » : il faut enchaîner deux lectures</td><td>une recherche qui ne rend que des morceaux isolés</td></tr></table><p class="def reveal d4" style="font-size:38px;margin-top:36px">Classez vos questions par type : <b>le type dit où chercher l'échec</b>.</p><p class="legende reveal d4">taille relevée par l'API publique d'Apache le 09/12/2026</p>
+  </div>
+  <aside class="notes">[16:30-18:00] Transition : troisième groupe, votre terrain. Le volume : l'espace KAFKA du Confluence public d'Apache fait environ 1 700 pages ; impossible de tout charger ; quarante pages stables, si. Le sens : Bob n'a pas le mot de la page ; il dit « stockage moins cher », la page dit « tiered storage » ; la recherche de Confluence cherche des mots. Les relations : la réponse demande d'enchaîner, de la classe à l'entité, puis à la table. Attendu : chaque question de votre banc porte un type. Transition : reste un critère, celui qu'on découvre six mois après la mise en production.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">CRITÈRE 6</span> EXPLOITATION</div>
+    <h2 class="reveal d2">Chaque copie est un pipeline à faire tourner ; la source, elle, impose ses quotas</h2>
+    <div class="duo" style="margin-top:40px"><div class="trois reveal d3" style="grid-template-columns:1fr;margin-top:0"><div class="ko" style="font-size:31px"><h3 style="font-size:36px">Une copie</h3><ul><li>charger, découper, calculer les vecteurs</li><li>resynchroniser le contenu <b>et</b> les droits</li><li>tout recalculer quand le modèle de vecteurs change</li></ul></div></div>
+    <div class="trois reveal d3" style="grid-template-columns:1fr;margin-top:0"><div class="am" style="font-size:31px"><h3 style="font-size:36px">La source</h3><ul><li>un serveur MCP et l'authentification de l'utilisateur</li><li>un appel par lecture</li><li>un quota : 65 000 points par heure sur Confluence Cloud, partagés entre les clients d'une même appli</li></ul></div></div></div><div class="quote reveal d3" lang="en" style="font-size:31px;margin-top:22px">« The process of creating embeddings and keeping them up-to-date introduces complexity that Sourcegraph admins have to manage. »<span class="src">Sourcegraph, « How Cody understands your codebase », 15/02/2024</span></div><p class="legende reveal d4">limites de débit : documentation Atlassian, lue le 09/12/2026 · je n'ai pas mesuré ce critère</p>
+  </div>
+  <aside class="notes">[18:00-19:00] Transition : le critère qu'on oublie, l'exploitation. Une copie, c'est un pipeline : charger, découper, calculer les vecteurs, resynchroniser le contenu et les droits, et tout recalculer le jour où l'on change de modèle de vecteurs. Sourcegraph a retiré ses vecteurs pour cette raison, entre autres. Mais la source n'est pas gratuite non plus : un appel par lecture, et un quota. Je n'ai pas mesuré ce critère, je le dis. La page de Sourcegraph est à relire en direct avant la scène. Transition : dix critères. Posons chaque option dessus, en commençant par la plus simple : ne rien ajouter.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">OPTION 1</span> RIEN DU TOUT</div>
+    <h2 class="reveal d2">Ne rien ajouter : sur Roller, l'agent seul répond juste à 95 % et 100 % des questions difficiles</h2>
+<table class="toolbox reveal d3" style="font-size:33px;margin-top:30px"><tr><th>ce que ça apporte</th><th>ce que ça coûte</th></tr><tr><td>toujours à jour, contenu et droits</td><td>plusieurs tours d'outils par question</td></tr><tr><td>rien à synchroniser ni à protéger</td><td>cherche des mots, pas le sens</td></tr><tr><td>un petit corpus stable peut être chargé en entier</td><td>les relations se suivent à la main</td></tr></table><p class="def reveal d4" style="font-size:33px;margin-top:36px">Publié : un agent avec BM25 et grep, sans index vectoriel, répond juste à <b>91 %</b> de FRAMES, un banc à plusieurs sauts.</p><p class="def reveal d4" style="font-size:38px;margin-top:36px"><b>C'est le point de départ à battre.</b></p><p class="legende reveal d4">legacy-context-bench, 17/11/2026 et 13/12/2026 · arXiv 2610.41172, 30/10/2026 · mesuré sur du code ; sur un wiki en prose : à mesurer</p>
+  </div>
+  <aside class="notes">[19:00-21:00] Transition : première option, rien du tout. Mesuré : l'agent seul, avec grep, sur les dix questions difficiles de Roller : 100 et 95 %. Publié : un agent avec BM25 et grep, sans index vectoriel ni graphe, 91 % sur FRAMES, un banc à plusieurs sauts, et 85 % sur BrowseComp-Plus. Ce qu'on gagne : la fraîcheur, les droits, et rien à faire tourner. Ce qu'on paie : des tours d'outils. Deux trous attendus : le sens et les relations. Variante : quarante pages stables, chargez-les en entier. Limite : ma mesure porte sur du code, pas sur un wiki. C'est le point de départ ; toute copie devra le battre. Transition : son premier trou, c'est le sens. C'est la promesse de l'index vectoriel.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">OPTION 2</span> INDEX VECTORIEL SEUL</div>
+    <h2 class="reveal d2">Un index vectoriel seul trouve par le sens, mais peut perdre le mot exact</h2>
+    <div class="duo" style="margin-top:36px"><div class="trois reveal d3" style="grid-template-columns:1fr;margin-top:0"><div class="ok" style="font-size:33px"><h3 style="font-size:36px">Il trouve</h3>« stockage moins cher » → la page « tiered storage »</div></div><div class="trois reveal d3" style="grid-template-columns:1fr;margin-top:0"><div class="ko" style="font-size:33px"><h3 style="font-size:36px">Il peut rater</h3>un identifiant exact : un numéro de décision, un nom de classe</div></div></div><div class="quote reveal d3" lang="en" style="font-size:31px;margin-top:22px">« grep generally yields higher accuracy than vector retrieval »<span class="src">« Is Grep All You Need? », arXiv 2605.15184, 14/05/2026, 116 questions de LongMemEval</span></div><p class="def reveal d4" style="font-size:36px;margin-top:36px">Verdict : rarement le bon ajout, seul.</p><p class="legende reveal d4">publié · chez moi, un test jouet seulement, avec des synonymes écrits à la main : ce n'est pas une mesure</p>
+  </div>
+  <aside class="notes">[21:00-22:30] Transition : deuxième option, le RAG le plus connu. Attendu : retrouver la page sans le mot. Il sait le faire. Mais le mot exact peut se perdre : un numéro, un nom de classe. Publié, sur 116 questions de LongMemEval : grep est en général plus juste que la recherche par vecteurs ; et les auteurs précisent que les scores dépendent fortement de l'agent utilisé. BEIR disait déjà en 2021 que BM25 reste une base solide. Chez moi, seulement un test jouet : je ne m'en sers pas comme preuve. Transition : alors gardons les deux, le mot et le sens.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">OPTION 3</span> INDEX HYBRIDE</div>
+    <h2 class="reveal d2">L'index hybride garde le mot exact et ajoute le sens : l'ajout le mieux défendu pour des questions sur du code</h2>
+<table class="toolbox reveal d3" style="font-size:33px;margin-top:30px"><tr><th style=width:520px>preuve publiée</th><th>avec la recherche sémantique</th><th>sans</th></tr><tr><td>Cursor, banc privé</td><td><span class="green">+12,5 %</span> de justesse, à côté de grep</td><td>référence</td></tr><tr><td>SWE-QA, banc public</td><td><span class="green">65,2 %</span></td><td>46,2 %, agent grep</td></tr></table><pre class="code xs reveal d3" style="font-size:22px;margin-top:30px">classement par mots (BM25)      ─┐
+                                 ├─ fusion des rangs ─► pages proposées ─► relues à la source
+classement par sens (vecteurs)  ─┘</pre><p class="def reveal d4" style="font-size:32px;margin-top:36px">Le prix : le pipeline, les droits à recopier, le retard. <b>À garder si votre banc montre des questions ratées par le sens.</b></p><p class="legende reveal d4">la fusion est codée et testée dans rag-confluence-demo, sans vrai modèle de vecteurs · gain sur un vrai wiki : à mesurer</p>
+  </div>
+  <aside class="notes">[22:30-24:30] Transition : l'hybride. Deux classements, par mots et par sens, fusionnés par rang. Publié : Cursor, 12,5 % de mieux avec grep et la recherche sémantique ensemble ; SWE-QA, 65,2 contre 46,2 %. Pour des questions sur du code, c'est l'ajout le mieux défendu dans ce que j'ai lu ; sur les questions à plusieurs sauts, HippoRAG et GraphRAG gagnent aussi sur leurs bancs. Le prix, on l'a vu : un pipeline, des droits à recopier, un retard. D'où le dernier maillon du schéma : l'index propose, la source relit avec les droits de l'utilisateur. Cette relecture n'est pas codée dans mon dépôt. Verdict : à garder seulement si votre banc montre des questions ratées par le sens. Transition : deuxième trou de l'agent seul, les relations.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">OPTION 4</span> LE GRAPHE DE CODE</div>
+    <h2 class="reveal d2">Un graphe de code apporte les relations pour moins de tokens, pas une meilleure justesse</h2>
+    <div class="duo"><div><div class="term xs reveal d3" style="font-size:20px"><span class="p">$</span> graph_query.py who-calls ThreadManager.registerLease
+Cibles (3, interfaces et implémentations comprises) :
+  ThreadManager.registerLease (abstraite)
+  JPAThreadManagerImpl.registerLease
+  ThreadManagerImpl.registerLease
+Appelants sûrs (receveur typé) : 3
+  <span class="v">RollerTaskWithLeasing.run</span>  …:60
+  TaskLockTest.testTaskLockCRUD  …:64, :69</div><p class="legende">sortie réelle, Apache Roller, 22/11/2026 · graphe construit sans modèle en 1,0 s</p></div>
+    <table class="rank xs reveal d4" style="font-size:29px"><tr><th>Codebase-Memory, 31 dépôts</th><th>justesse</th><th>tokens</th></tr><tr><td>graphe</td><td class="red">83 %</td><td class="green">10 fois moins</td></tr><tr><td>agent qui explore les fichiers</td><td class="green">92 %</td><td>référence</td></tr></table></div><p class="def reveal d4" style="font-size:36px;margin-top:36px">Verdict : pour « qui appelle quoi », pas pour toutes les questions.</p><p class="legende reveal d4">arXiv 2603.27277, par les auteurs de l'outil · codegraph et Graphify font aussi ce graphe, servi par MCP</p>
+  </div>
+  <aside class="notes">[24:30-26:30] Transition : les relations. C'est quoi : un outil analyse le code et en tire des nœuds, classes et méthodes, et des liens, appels et imports ; sans vecteur. codegraph et Graphify le font déjà. Attendu : répondre à « qui appelle quoi » en une requête. À gauche, la sortie réelle de mon graphe sur Roller : il passe par l'interface et trouve l'appelant réel, là où grep rend des lignes à trier. À droite, publié : dix fois moins de tokens, mais 83 % contre 92 %. Sur les requêtes propres au graphe, il égale ou bat l'explorateur dans 19 langages sur 31. Donc : pour les relations, pas en général. Transition : et sur un vrai projet Java ancien, que peut-il rater ?</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">OPTION 4</span> LES LIENS QUI MANQUENT</div>
+    <h2 class="reveal d2">En Java, un graphe peut rater le SQL et l'injection Spring : certains liens s'ajoutent en une commande</h2>
+<div class="fil reveal d3"><div><i>contexte</i>« Où sont rangés les réglages modifiables à chaud ? » : l'agent seul rate la question 3 fois sur 3</div><div><i>attendu</i>l'entité, la table, les classes qui écrivent dedans</div><div><i>ce que j'ai fait</i>un graphe qui lit aussi JPA et le SQL écrit à la main <span class="b cr">créé</span></div><div><i>résultat</i>la commande trouve les éléments de la réponse</div></div>    <div class="term xs reveal d3" style="font-size:21px"><span class="p">$</span> python3 graph_query.py table roller_properties --max 8
+Entité org.apache.roller.weblogger.pojos.RuntimeConfigProperty -> table roller_properties
+CREATE TABLE roller_properties  app/src/main/resources/sql/createdb.vm:256
+SQL écrit à la main citant roller_properties (3 classes) :
+  <span class="v">JPAPropertiesManagerImpl</span>  JPAPropertiesManagerImpl.java:203
+  <span class="v">DatabaseInstaller</span>         DatabaseInstaller.java:600     (+8 autres lignes)</div><p class="def reveal d4" style="font-size:32px;margin-top:36px">Essayé à la main, sur 8 liens : <b>ce n'est pas encore une mesure</b>. L'injection Spring reste à coder.</p><p class="legende reveal d4">sortie réelle abrégée, 22/11/2026 · legacy-context-bench, configurations/3-graphe/DEMO.md · réponse de l'agent avec ce graphe : à mesurer</p>
+  </div>
+  <aside class="notes">[26:30-28:00] Transition : un graphe ne voit que les liens écrits dans le code. Contexte : une question du banc Roller ; la réponse est dans une table SQL ; l'agent seul la rate trois fois sur trois. Attendu : l'entité, la table, et les classes qui écrivent dedans. Fait : un graphe qui lit aussi le mapping JPA, les CREATE TABLE et le SQL écrit à la main. Résultat : une commande donne les éléments de la réponse. Soyons honnêtes : c'est un essai à la main sur huit liens ; je dis donc « peut rater », pas « rate ». L'injection Spring par collection n'est pas codée. La mesure, 30 questions, trois configurations, est prévue d'ici avril. Transition : l'agent a trouvé. La prochaine fois, il recommence tout ?</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">OPTION 5</span> LA MÉMOIRE</div>
+    <h2 class="reveal d2">Pour garder ce que l'agent a trouvé, commencez par un journal où il peut chercher</h2>
+    <div class="duo" style="margin-top:20px"><div><table class="rank xs reveal d3" style="font-size:27px"><tr><th>conversation longue</th><th>rappel</th><th>tokens d'entrée</th></tr><tr><td>historique complet</td><td>71 %</td><td>4 112 131</td></tr><tr><td>historique résumé</td><td class="red">43 %</td><td>1 275 485</td></tr><tr><td>résumé + recherche dans le journal</td><td class="green">71 %</td><td class="green">1 379 920</td></tr></table><p class="legende reveal d4">Spring AI 2.1, Haiku 5.5, 10/12/2026 · un seul passage : écart entre passages à mesurer</p></div>
+<div><pre class="code xs reveal d4" style="font-size:21px"><span class="c"># ADR-001 Kafka.md</span>
+status: superseded
+superseded_by: "[[ADR-007 Outbox]]"</pre><p class="def reveal d4" style="font-size:29px">Chercher « Kafka » rend les deux décisions. <b>Un lien « remplacée par »</b> dit laquelle est en vigueur.</p></div></div><div class="quote reveal d3" lang="en" style="font-size:31px;margin-top:22px">« Memory systems should focus on reducing the cost of search over an immutable event log. »<span class="src">Arjun Kumar, « The bitter lesson for agent memory », Hatchery, 02/12/2026</span></div>
+  </div>
+  <aside class="notes">[28:00-30:00] Transition : dernière option, garder. Contexte : une conversation s'allonge ; on la résume pour payer moins ; le résumé oublie. Mesuré, un seul passage, avec la session de Spring AI 2.1 : historique complet, 71 % de rappel pour 4,1 millions de tokens ; résumé seul, 43 % ; résumé plus un outil de recherche dans le journal, 71 % pour un tiers des tokens. L'idée publiée est la même : garder un journal qu'on n'efface pas, et y chercher. Un journal a un trou : il ne sait pas ce qui n'est plus vrai. L'équipe avait choisi Kafka, puis une outbox. Chercher Kafka rend les deux décisions. Un lien « superseded_by », écrit dans l'en-tête, suffit, sans modèle. Construit sur un coffre de test de 11 notes, pas mesuré. Transition : cinq options, dix critères. Mettons tout sur un tableau.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">LE TABLEAU</span> CINQ OPTIONS, DIX CRITÈRES</div>
+    <h2 class="reveal d2">Aucune option ne gagne partout : chaque copie achète un critère et le paie ailleurs</h2>
+<table class="toolbox reveal d3" style="font-size:30px;margin-top:30px"><tr><th style=width:360px>par rapport à l'agent seul</th><th>ce qu'on achète</th><th>ce qu'on paie</th><th>statut</th></tr><tr><td>rien</td><td>fraîcheur, droits, exploitation légère</td><td>tours d'outils ; sens et relations</td><td>mesuré sur du code</td></tr><tr><td>index vectoriel</td><td>le sens</td><td>mot exact, fraîcheur, droits, exploitation</td><td>publié</td></tr><tr><td>index hybride</td><td>le sens, sans perdre le mot exact</td><td>fraîcheur, droits, exploitation</td><td>publié</td></tr><tr><td>graphe</td><td>les relations, moins de tokens</td><td>justesse générale, exploitation</td><td>publié ; essai à la main</td></tr><tr><td>mémoire</td><td>ne pas rechercher deux fois</td><td>fraîcheur : dire ce qui est remplacé</td><td>un passage mesuré</td></tr></table><p class="def reveal d4" style="font-size:38px;margin-top:36px">Il n'y a pas de gagnant à copier : <b>la décision dépend de vos questions.</b></p><p class="legende reveal d4">synthèse des diapos 13 à 18</p>
+  </div>
+  <aside class="notes">[30:00-31:30] Transition : la photo des cinq options. Attendu : un gagnant. Il n'y en a pas. Lisez chaque ligne comme un achat : l'index vectoriel achète le sens et paie en fraîcheur, en droits, en exploitation ; l'hybride paie pareil mais garde le mot exact ; le graphe achète les relations ; la mémoire évite de rechercher deux fois, mais il faut dire ce qui est remplacé. La dernière colonne dit d'où vient chaque ligne : je n'ai pas tout mesuré. LaRA, arXiv 2502.09977, conclut de même : « No Silver Bullet ». Transition : si tout dépend de vos questions, il faut les écrire.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">CHEZ VOUS</span> LE BANC</div>
+    <h2 class="reveal d2">Vingt questions montrent ce que votre agent rate, avant d'ajouter quoi que ce soit</h2>
+    <ol class="steps reveal d3" style="font-size:34px;margin-top:30px"><li><b>Écrivez</b> 20 vraies questions de l'équipe, avec la réponse et la page qui la prouve</li><li><b>Classez-les</b> par type : mot exact, autres mots, deux sauts, page restreinte, décision remplacée</li><li><b>Retirez les outils</b> : jetez les questions que le modèle réussit de mémoire</li><li><b>Lancez l'agent seul</b>, 3 fois, et notez ce qu'il rate, type par type</li></ol><p class="legende reveal d4">format : second-cerveau-graphe-demo, questions-exemple.jsonl · témoin : legacy-context-bench · 20 questions donnent une direction, pas un pourcentage précis</p>
+  </div>
+  <aside class="notes">[31:30-33:00] Transition : votre banc, en quatre gestes. Un : 20 vraies questions, celles que l'équipe pose, avec la réponse attendue et la page qui la prouve. Deux : un type par question. Trois : le témoin sans outils, et on jette ce que le modèle sait déjà. Quatre : l'agent seul, trois fois. Vous obtenez ce qu'il rate, type par type. Limite : 20 questions donnent une direction, pas un pourcentage au point près. Transition : le banc dit ce qui rate. L'arbre dit quoi ajouter.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag red">À PHOTOGRAPHIER</span> L'ARBRE DE DÉCISION</div>
+    <h2 class="reveal d2">Partez de la source ; n'ajoutez une copie que pour un type de question que l'agent rate</h2>
+<table class="toolbox reveal d3" style="font-size:31px;margin-top:30px"><tr><th style=width:640px>votre question</th><th>si oui</th><th>si non</th></tr><tr><td>1 · Le corpus utile est-il petit et stable ?</td><td><b>rien</b> : chargez-le en entier</td><td>l'agent lit la source, puis passez le banc</td></tr><tr><td>2 · Rate-t-il les questions par le sens ?</td><td><b>index hybride</b></td><td>pas d'index</td></tr><tr><td>3 · Rate-t-il les relations : qui appelle quoi ?</td><td><b>graphe</b></td><td>grep suffit</td></tr><tr><td>4 · Ressort-il des décisions remplacées ?</td><td><b>journal</b> et lien « remplacée par »</td><td>pas de mémoire</td></tr><tr><td>5 · Il ne rate rien d'important ?</td><td><b>rien</b>, et c'est une bonne nouvelle</td><td>revenez à 2, 3 ou 4</td></tr></table><p class="def reveal d4" style="font-size:32px;margin-top:36px">Une copie reste si elle <b>bat l'agent seul</b> sur votre banc, avec un retard acceptable sur le contenu et les droits, et le test différentiel en CI.</p>
+  </div>
+  <aside class="notes">[33:00-36:00] Transition : l'arbre, chaque nœud est un critère. Un, le volume : quarante pages stables, chargez-les. Sinon l'agent lit la source, grep pour le code, MCP au nom de l'utilisateur pour le wiki, et vous passez le banc. Deux, le sens : s'il rate ces questions, un index hybride. Trois, les relations : un graphe. Quatre, les décisions remplacées : un journal et un lien. Cinq : il ne rate rien d'important ? N'ajoutez rien. Garde-fous pour toute copie : elle bat l'agent seul sur votre banc ; son retard, sur le contenu et sur les droits, est acceptable ; le test différentiel tourne en CI ; et la page est relue à la source avant de répondre. Je construis cet arbre à partir des critères et des preuves montrées ; les branches 2 à 4 restent à mesurer chez moi. Transition : l'arbre dit quand ajouter. La boîte dit quoi.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag ">LA BOÎTE À OUTILS</span> </div>
+    <h2 class="reveal d2">Presque tout existe déjà : j'apporte un dépôt de démo, un banc et un correctif, pas un nouvel outil</h2>
+<table class="toolbox reveal d3" style="font-size:27px;margin-top:30px"><tr><th style=width:220px>option</th><th>existe : à brancher</th><th>créé : dans mes dépôts</th><th>à faire</th></tr><tr><td>lire la source</td><td>grep, mcp-atlassian, client MCP de Spring AI</td><td>un faux Confluence pour les tests</td><td>passer l'identité de l'utilisateur au serveur MCP</td></tr><tr><td>index hybride</td><td>VectorStore de Spring AI, Elasticsearch, OpenSearch</td><td>fusion des rangs, test différentiel des droits</td><td>relire chaque page à la source</td></tr><tr><td>graphe</td><td>codegraph, Graphify</td><td>liens entité → table et SQL → table</td><td>lien d'injection Spring</td></tr><tr><td>mémoire</td><td>session de Spring AI 2.1</td><td>export des liens « remplacée par »</td><td>mesurer contre un graphe</td></tr><tr><td>le banc</td><td>—</td><td>format des questions, témoin sans outils</td><td>30 questions sur du code ancien</td></tr></table><p class="legende reveal d4">rag-confluence-demo : 109 tests, sans réseau ni modèle, mutation PIT 92,9 % · correctif du chargeur Confluence de LangChain : prêt, pas encore déposé</p>
+  </div>
+  <aside class="notes">[36:00-38:00] Transition : la boîte à outils, avec le statut de chaque pièce. Presque tout existe déjà. Ce que j'apporte : un dépôt de démo, rag-confluence-demo, avec un faux Confluence, 109 tests sans réseau ni modèle, et le test différentiel ; un format de banc, avec le témoin ; et un correctif du chargeur Confluence de LangChain, prêt, pas encore déposé. Ce n'est pas un nouvel outil, et je ne vends rien. À faire : passer l'identité de l'utilisateur au serveur MCP sans relayer son jeton, la spécification MCP l'interdit ; relire à la source. Transition : la boîte est longue ; lundi, trois gestes.</aside>
+</section>
+
+<section class="slide close">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">LUNDI</span></div>
+    <h2 class="reveal d2">Lundi : lisez la source, écrivez vingt questions, n'ajoutez que ce qui manque</h2>
+    <ol class="steps reveal d3" style="font-size:38px">
+      <li><b>Branchez la source :</b> grep pour le code, un serveur MCP au nom de l'utilisateur pour le wiki</li>
+      <li><b>Écrivez 20 questions</b>, retirez les outils, puis mesurez l'agent seul</li>
+      <li><b>N'ajoutez une copie</b> que pour ce qu'il rate, avec le test différentiel en CI</li>
+    </ol>
+  </div>
+  <div class="foot"><span>mekkiamiri.github.io</span><span>Merci</span></div>
+  <aside class="notes">[38:00-40:00] Transition depuis la boîte à outils : retour à Bob et à ses deux questions. Un : branchez la source, grep pour le code, un serveur MCP au nom de l'utilisateur pour Confluence. Deux : 20 questions, le témoin d'abord, puis l'agent seul. Trois : une copie seulement pour un type de question ratée ; elle reste si elle bat l'agent seul ; et le test différentiel va en CI dès qu'elle existe. Et si l'agent ne rate rien : rien du tout. Merci. [40:00-45:00] Questions. « Vous n'avez pas mesuré l'hybride » : exact, je cite Cursor et SWE-QA, ma mesure est prévue d'ici avril. « Un faux Confluence ne prouve rien » : il prouve que le test attrape la fuite ; le délai d'un vrai connecteur reste à mesurer. « Avec un contexte d'un million de tokens ? » : le nœud 1 de l'arbre, pour un petit corpus stable. Ajouter le lien rag-confluence-demo ici dès que le dépôt est public.</aside>
+</section>
+</main>
+</div>
+<div class="deck-controls"><span class="counter" id="counter">1 / 23</span></div>
+<div class="notes-panel" id="notesPanel"><div class="t" id="notesTitle">Notes</div><div id="notesText"></div></div>
+<script src="../commun/deck.js"></script>
+</body>
+</html>
