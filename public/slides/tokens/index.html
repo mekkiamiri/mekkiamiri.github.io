@@ -120,7 +120,7 @@ table.rank tr.ok td{background:#d8ecdf}
     </div>
     <p class="legende reveal d4">Sonnet 5.5, agent de code avec ma configuration complète, sans aucune recette d'économie, 13/12/2026 · le JSON de gauche est la forme de toute requête, pas un extrait du run</p>
   </div>
-  <aside class="notes">[00:45-02:15] Transition depuis le titre : avant les recettes, voyons ce qu'on paie. Contexte : un tour, c'est un aller-retour entre l'agent et le modèle ; l'agent appelle un outil, puis renvoie tout. La requête contient trois blocs : les consignes (prompt système, CLAUDE.md, skills), la définition de chaque outil, et l'historique. Le JSON de gauche est la forme de toute requête de l'API Messages, pas un extrait du run. Attendu : une petite question, une petite facture. Fait : je pose une question courte, lister les constantes de DispatcherServlet, à mon agent de code, Sonnet 5.5, configuration complète. Résultat : 4 tours, 191 300 tokens d'entrée, 776 de sortie, 0,26 $, réponse juste (18 constantes sur 18). Environ 47 800 tokens par tour avant même de lire un fichier. Ce run vient du banc que je présente à la diapo 8 ; ici, c'est le bras sans aucune recette. Source : benchmarks/shunt/resultats/20261213-221301/runs.jsonl, première ligne (Sonnet, sans shunt, Q1-constantes).</aside>
+  <aside class="notes">[00:45-02:15] Transition depuis le titre : avant les recettes, voyons ce qu'on paie. Contexte : un tour, c'est un aller-retour entre l'agent et le modèle ; l'agent appelle un outil, puis renvoie tout. La requête contient trois blocs : les consignes (prompt système, CLAUDE.md, skills), la définition de chaque outil, et l'historique. Le JSON de gauche est la forme de toute requête de l'API Messages, pas un extrait du run. Attendu : une petite question, une petite facture. Fait : je pose une question courte, lister les constantes de DispatcherServlet, à mon agent de code, Sonnet 5.5, configuration complète. Résultat : 4 tours, 191 300 tokens d'entrée, 776 de sortie, 0,26 $, réponse juste (18 constantes sur 18). Environ 47 800 tokens par tour avant même de lire un fichier. Ce run vient du banc que je présente à la diapo 9 ; ici, c'est le bras sans aucune recette. Source : benchmarks/shunt/resultats/20261213-221301/runs.jsonl, première ligne (Sonnet, sans shunt, Q1-constantes).</aside>
 </section>
 
 <section class="slide tool">
@@ -129,7 +129,7 @@ table.rank tr.ok td{background:#d8ecdf}
     <h2 class="reveal d2">Un agent paie ses tokens à trois endroits, et celui qui choisit n'est pas toujours celui qui paie</h2>
     <table class="toolbox reveal d3" style="font-size:29px;margin-top:40px">
       <tr><th style="width:330px">où</th><th>ce qui part à chaque tour</th><th>qui paie</th><th>les recettes au banc</th></tr>
-      <tr><td>1 · le poste du développeur</td><td>consignes, skills, outils installés, historique</td><td>votre équipe</td><td>Headroom, shunt, 8 méthodes, LEARNINGS.md et IMPOSSIBLE.md</td></tr>
+      <tr><td>1 · le poste du développeur</td><td>consignes, skills, outils installés, historique</td><td>votre équipe</td><td>Headroom, shunt, 8 outils spec-driven (Agent Skills, Spec Kit…), LEARNINGS.md et IMPOSSIBLE.md</td></tr>
       <tr><td>2 · le serveur MCP qu'on expose</td><td>la description de chaque outil, puis ses réponses</td><td class="trou">tous vos clients</td><td>moins d'outils, descriptions justes, chargement différé, réponses paginées</td></tr>
       <tr><td>3 · l'agent qu'on livre</td><td>prompt système, outils, conversation</td><td>votre produit, à chaque utilisateur</td><td>cache de prompt, compteur juste, ordre des outils stable</td></tr>
     </table>
@@ -158,8 +158,8 @@ double realCost(CallUsage u) {
          + u.output()     * outputPerMillion       / MILLION;
 }</pre>
     </div>
-    <p class="def reveal d4" style="font-size:32px;margin-top:40px">D'autres ont mesuré la facture d'un compresseur de tokens, sur 1 740 essais : coût par tâche <b>+1 %</b> avec un agent, dans le bruit, <b>+17 %</b> avec un autre. Moins de tokens n'est pas toujours moins cher.</p>
-    <p class="legende reveal d4">prix de Haiku 5.5, prompts jusqu'à 100 000 tokens : 0,10 $ et 0,50 $ par million, vérifiés le 29/12/2026 · lecture du cache à 0,05 pour Opus 5.5 et Sonnet 5.5 · Quesma, « does RTK make AI coding cheaper », 11/09/2026</p>
+    <p class="def reveal d4" style="font-size:32px;margin-top:40px">D'autres ont mesuré la facture d'un compresseur de tokens, sur 1 740 essais : coût par tâche <b>+1 %</b> avec un agent, dans le bruit, <b>+17 %</b> avec un autre. Moins de tokens n'est pas toujours moins cher.</p>
+    <p class="legende reveal d4">prix de Haiku 5.5, prompts jusqu'à 100 000 tokens : 0,10 $ et 0,50 $ par million, vérifiés le 29/12/2026 · lecture du cache à 0,05 pour Opus 5.5 et Sonnet 5.5 · Quesma, « does RTK make AI coding cheaper », 11/09/2026</p>
   </div>
   <aside class="notes">[04:00-06:00] Transition depuis les trois endroits : pour comparer, il faut une unité. Ce sera la facture en dollars, pas le nombre de tokens. Contexte : l'API renvoie quatre nombres par message : l'entrée hors cache, la lecture du cache, l'écriture du cache, la sortie. Sur Haiku 5.5, une lecture de cache coûte un dixième de l'entrée, une écriture 1,25 fois, la sortie cinq fois. Ces rapports changent selon le modèle : sur Opus 5.5 et Sonnet 5.5, la lecture coûte un vingtième. Mettez le prix en paramètre. Fait : une méthode, un prix par champ ; toutes les factures de ce talk sont calculées ainsi. Pourquoi c'est important : Quesma a mesuré RTK, un compresseur, sur 1 740 essais : le coût moyen par tâche monte de 1 % avec Claude Code, sans différence claire avec zéro, et de 17 % avec OpenCode et DeepSeek. La facture totale, elle, baisse de 5 % avec l'un et monte de 5 % avec l'autre ; presque toute la baisse vient d'une seule tâche. Et TurnCost, arXiv 2610.15093 : le nombre de tours explique 84 % de la variance du coût, la taille des observations 4 %. Une recette qui ajoute un tour peut annuler son économie. Sources : cache-prompt-demo, Tarif.java ; quesma.com/blog/does-rtk-make-ai-coding-cheaper ; résumés arXiv relus le 20/12/2026.</aside>
 </section>
@@ -235,10 +235,31 @@ Last 30 days ░░░░░░░░░░░░░░░░   <span class="v">
 
 <section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> SHUNT-ANYWHERE, DÉLÉGUER</div>
-    <h2 class="reveal d2">shunt confie les gros fichiers à un petit modèle : 0 appel sur 30 essais, l'agent lisait déjà par morceaux</h2>
+    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> SHUNT, LA MESURE DE SPOTIFY</div>
+    <h2 class="reveal d2">Chez Spotify, shunt retire 90 % des tokens d'une grosse lecture ; ce n'est pas 90 % de la facture</h2>
     <div class="fil reveal d3">
-      <div><i>c'est quoi</i>un plugin qui refuse la lecture d'un gros fichier et la confie à un petit modèle ; promis : 97 % de tokens en moins</div>
+      <div><i>c'est quoi</i>un plugin qui bloque la lecture entière d'un fichier de plus de 350 lignes et la confie à un petit modèle</div>
+      <div><i>mesuré par Spotify</i>82 à 94 % de tokens en moins, sur 3 lectures d'un dépôt Java de 162 000 lignes</div>
+      <div><i>comparé à</i>un agent qui lirait les fichiers en entier ; tokens estimés : caractères ÷ 4</div>
+      <div><i>non compté</i>le petit modèle, le cache, le reste de la session</div>
+    </div>
+    <table class="rank xs reveal d3" style="font-size:26px;margin-top:30px">
+      <tr><th style="text-align:left">mon calcul : 15 000 tokens lus, puis 20 tours, Opus 5.5</th><th>coût</th></tr>
+      <tr><td>lecture entière : écriture en cache, puis 20 relectures</td><td>0,135 $</td></tr>
+      <tr class="ok"><td>shunt : Haiku lit, Opus reçoit 300 tokens et fait un tour de plus</td><td>0,014 $</td></tr>
+    </table>
+    <div class="verdict reveal d4">Le gain existe par le calcul, si votre agent lit vraiment des fichiers entiers. À vérifier d'abord.</div>
+    <p class="legende reveal d4">engineering.atspotify.com, 03/09/2026 · spotify/portal-ai-plugins, README et evals · calcul aux prix du 29/12/2026, pas une mesure ; suppose un préfixe de 48 000 tokens déjà en cache</p>
+  </div>
+  <aside class="notes">[12:15-13:15] Transition : deuxième famille : déléguer. L'idée vient de Spotify : un hook bloque la lecture entière d'un fichier de plus de 350 lignes, et un petit modèle la lit à la place. Leur chiffre est public : 82, 94 et 94 % sur trois lectures, 90 % en moyenne. Il faut lire ce qu'il mesure : les tokens qui entrent dans le contexte de Claude, estimés à un token pour quatre caractères, contre un agent qui lirait tout. Le petit modèle, le cache et le reste de la session n'y sont pas. Spotify ne publie ni facture avant et après, ni économie pour l'entreprise. Mon calcul, sur une lecture de 15 000 tokens suivie de 20 tours avec Opus 5.5 : écriture en cache 0,075 $, vingt relectures à 0,003 $, soit 0,135 $. Avec shunt : 0,0015 $ pour Haiku, environ 0,002 $ pour le résumé, et 0,0096 $ pour le tour de plus, soit 0,014 $. Par le calcul, le gain est net sur cette lecture. Sa part dans la facture dépend du poids de ces lectures : 0,9 à 6,7 % des tokens d'entrée sur mes chaînes Agent Skills. Limites dites par Spotify : ni édition, ni raisonnement, 10 à 30 secondes par appel. Le petit modèle a raté un bug de concurrence.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> SHUNT, MON BANC</div>
+    <h2 class="reveal d2">Dans mon banc, shunt n'a jamais servi : 0 appel sur 30 essais, l'agent lisait déjà par morceaux</h2>
+    <div class="fil reveal d3">
+      <div><i>c'est quoi</i>shunt-anywhere, le portage libre du plugin de Spotify, avec Haiku comme petit modèle</div>
       <div><i>attendu</i>des appels au petit modèle, une facture plus basse, la même réponse</div>
       <div><i>ce que j'ai fait</i>5 questions sur Spring Framework 6.2.0, 2 modèles, avec et sans : 60 essais <span class="b cr">créé</span></div>
       <div><i>résultat</i>0 appel ; coût −7 % et −3 % ; rappel 100 % partout</div>
@@ -256,24 +277,44 @@ Last 30 days ░░░░░░░░░░░░░░░░   <span class="v">
         <tr><td>Sonnet 5.5</td><td>2,450 $</td><td>2,370 $</td><td>−3 %</td><td>100 %</td></tr>
       </table>
     </div>
-    <div class="verdict non reveal d4">Verdict : ne baisse pas. Les −7 % et −3 % viennent du cache de prompt : aucune délégation n'a eu lieu.</div>
-    <p class="legende reveal d4">capture reconstituée (2 lignes sur 30) · rappel : part des réponses attendues trouvées · benchmarks/shunt/RESULTATS.md, 13/12/2026 · dépôt de bancs à publier</p>
+    <div class="verdict non reveal d4">Verdict : aucun gain prouvé ici. Sans délégation, −7 % et −3 % ne prouvent rien. À refaire sur des lectures entières.</div>
+    <p class="legende reveal d4">même constat chez XDA, 03/10/2026 : lecture jamais déléguée par Opus 5.5 · capture reconstituée (2 lignes sur 30) · rappel : part des réponses attendues trouvées · benchmarks/shunt/RESULTATS.md, 13/12/2026 · dépôt de bancs à publier</p>
   </div>
-  <aside class="notes">[12:15-14:15] Transition : deuxième famille : déléguer. C'est quoi : shunt-anywhere, portage Apache 2.0 du plugin shunt de Spotify ; un hook refuse la lecture d'un fichier de plus de 350 lignes et la confie à Haiku. La promesse, 97 %, est un calcul sur quatre scénarios. C'est quoi, le banc shunt : un banc que j'ai écrit pour mesurer ce plugin en conditions réelles. 5 questions à réponse connue (constantes, méthodes protégées, cycle de vie, méthodes appelées par doDispatch, verrou de Segment) sur DispatcherServlet et deux autres fichiers de 1 101 à 2 049 lignes de Spring Framework 6.2.0. La qualité, critère 2, c'est le rappel : la part des réponses attendues trouvées. Fait : Opus 5.5 et Sonnet 5.5, avec et sans shunt, 3 essais par case, 60 essais dont 30 avec shunt ; le coût compte l'agent et l'ouvrier. Résultat : 0 appel à l'ouvrier sur 30 (recompté dans runs.jsonl le 20/12). Le hook bloque bien la lecture complète, mais l'agent fait un grep puis une lecture ciblée, que le hook laisse passer. Les écarts de coût, −7 % et −3 %, viennent du cache de prompt. Rappel de 100 % partout : la qualité n'a pas bougé. Verdict : ne baisse pas la facture. Limites : questions courtes ; 3 essais suffisent pour constater zéro délégation, pas pour chiffrer un petit écart de coût. Le dépôt de bancs n'est pas encore public. Source : benchmarks, branche banc-agents-java, commit a06770b, shunt/RESULTATS.md. Si on me dit « vos questions étaient trop courtes » : j'ai refait avec 40 000 tokens de cahier des charges, toujours 0 appel, et une spec plus courte d'un tiers. La leçon : le gain d'une recette dépend de ce que fait déjà l'agent sur vos tâches.</aside>
+  <aside class="notes">[13:15-14:30] Transition : Spotify compare à une lecture entière ; mon agent lit-il des fichiers entiers ? J'ai pris shunt-anywhere, portage Apache 2.0 du plugin de Spotify, avec Haiku. C'est quoi, le banc shunt : un banc que j'ai écrit pour mesurer ce plugin en conditions réelles. 5 questions à réponse connue (constantes, méthodes protégées, cycle de vie, méthodes appelées par doDispatch, verrou de Segment) sur DispatcherServlet et deux autres fichiers de 1 101 à 2 049 lignes de Spring Framework 6.2.0. La qualité, critère 2, c'est le rappel : la part des réponses attendues trouvées. Fait : Opus 5.5 et Sonnet 5.5, avec et sans shunt, 3 essais par case, 60 essais dont 30 avec shunt ; le coût compte l'agent et l'ouvrier. Résultat : 0 appel à l'ouvrier sur 30 (recompté dans runs.jsonl le 20/12). Le hook bloque bien la lecture complète, mais l'agent fait un grep puis une lecture ciblée, que le hook laisse passer. Les écarts de coût, −7 % et −3 %, ne peuvent pas venir d'une délégation, puisqu'il n'y en a pas eu ; avec 15 essais par bras, ils ne dépassent pas ce que ce banc sait distinguer du hasard. Rappel de 100 % partout : la qualité n'a pas bougé. Verdict : aucun gain prouvé sur ces questions, ce qui ne veut pas dire que shunt ne marche pas. Test indépendant, XDA, 03/10/2026 : Opus 5.5 sur un fichier de 3 079 lignes, la lecture n'a jamais été déléguée non plus ; et l'écriture de tests déléguée a coûté 23 à 34 % de tokens en plus, car Opus relit le brouillon. Une seule série d'essais. Limites : questions courtes ; 3 essais suffisent pour constater zéro délégation, pas pour chiffrer un petit écart de coût. Le dépôt de bancs n'est pas encore public. Source : benchmarks, branche banc-agents-java, commit a06770b, shunt/RESULTATS.md. Si on me dit « vos questions étaient trop courtes » : j'ai refait avec 40 000 tokens de cahier des charges, toujours 0 appel, et une spec plus courte d'un tiers. La leçon : le gain d'une recette dépend de ce que fait déjà l'agent sur vos tâches.</aside>
 </section>
 
 <section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LES MÉTHODES, LE BANC</div>
-    <h2 class="reveal d2">Une méthode cadre l'agent : j'en ai mis 8 au banc sur la même appli Java, jugée par 169 tests cachés</h2>
+    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LES OUTILS SPEC-DRIVEN</div>
+    <h2 class="reveal d2">Les outils spec-driven font écrire une spec avant le code : Agent Skills découpe le travail en six étapes</h2>
+    <table class="toolbox reveal d3" style="font-size:28px;margin-top:26px">
+      <tr><th style="width:230px">Agent Skills</th><th>ce que fait l'agent</th></tr>
+      <tr><td><code>/spec</code></td><td>écrit ce qu'il faut construire, avant le code</td></tr>
+      <tr><td><code>/plan</code></td><td>découpe en petites tâches</td></tr>
+      <tr><td><code>/build</code></td><td>code une tranche à la fois</td></tr>
+      <tr><td><code>/test</code></td><td>prouve que ça marche</td></tr>
+      <tr><td><code>/review</code></td><td>relit avant la fusion</td></tr>
+      <tr><td><code>/ship</code></td><td>prépare la mise en production</td></tr>
+    </table>
+    <p class="def reveal d4" style="font-size:29px;margin-top:26px">Même idée ailleurs : <b>Spec Kit</b> (spec, plan, tâches), <b>OpenSpec</b> (une proposition par changement), <b>BMAD</b> (un rôle d'agent par étape).</p>
+    <p class="def reveal d4" style="font-size:29px">Le pari : plus de tokens au début, moins de reprises ensuite. <b>Est-ce que la facture baisse ?</b></p>
+    <p class="legende reveal d4">github.com/addyosmani/agent-skills, README lu le 30/12/2026 · il ne promet pas de baisse de la facture</p>
+  </div>
+  <aside class="notes">[14:30-15:15] Transition : troisième famille : changer la façon de travailler de l'agent. Spec-driven veut dire : on écrit une spec avant de coder. L'exemple le plus parlant est Agent Skills, le paquet de skills d'Addy Osmani : six étapes principales, une commande par étape. Spec Kit de GitHub, OpenSpec et BMAD suivent la même idée avec d'autres fichiers. Le pari économique : payer la spec et le plan au début, et gagner sur les reprises. Agent Skills ne promet pas une facture plus basse, il promet une meilleure façon de travailler ; c'est moi qui pose la question du coût. Transition : je l'ai mesuré.</aside>
+</section>
+
+<section class="slide tool">
+  <div class="frame">
+    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LES OUTILS SPEC-DRIVEN, LE BANC</div>
+    <h2 class="reveal d2">J'ai mis Agent Skills et 7 autres au banc sur la même appli Java, jugée par 169 tests cachés</h2>
     <div class="fil reveal d3">
-      <div><i>contexte</i>une méthode : une façon de travailler pour agent de code, livrée en skills et commandes</div>
-      <div><i>attendu</i>un coût et une qualité par méthode, au même protocole</div>
+      <div><i>contexte</i>Agent Skills, Spec Kit, OpenSpec, BMAD… : lequel fait baisser la facture ?</div>
+      <div><i>attendu</i>un coût et une qualité par outil, au même protocole</div>
       <div><i>ce que j'ai fait</i>appli Lectern, 26 récits, Opus 5.5, 3 essais par bras, 30 essais, 610 $ <span class="b cr">créé</span></div>
       <div><i>résultat</i>vraie facture, tests cachés passés, score de mutation PIT</div>
     </div>
     <table class="rank xs tight reveal d3" style="font-size:21px">
-      <tr><th>Méthode</th><th style="text-align:left">dépôt</th><th>version</th></tr>
+      <tr><th>Outil spec-driven</th><th style="text-align:left">dépôt</th><th>version</th></tr>
       <tr><td>Agent Skills</td><td class="l">github.com/addyosmani/agent-skills</td><td>0.6.19</td></tr>
       <tr><td>Superpowers</td><td class="l">github.com/obra/superpowers</td><td>v7.0.2</td></tr>
       <tr><td>Spec Kit</td><td class="l">github.com/github/spec-kit</td><td>v1.4.7</td></tr>
@@ -281,20 +322,20 @@ Last 30 days ░░░░░░░░░░░░░░░░   <span class="v">
       <tr><td>OpenSpec (seule, puis avec Superpowers)</td><td class="l">github.com/Fission-AI/OpenSpec</td><td>2.3.0</td></tr>
       <tr><td>OpenSPDD</td><td class="l">github.com/gszhangwei/open-spdd</td><td>v0.4.18</td></tr>
       <tr><td>GSD (archivé le 31/05/2026)</td><td class="l">github.com/gsd-build/get-shit-done</td><td>v1.42.3</td></tr>
-      <tr class="ok"><td>Témoin : l'agent seul, sans méthode</td><td class="l">même consigne, même modèle</td><td>—</td></tr>
+      <tr class="ok"><td>Témoin : l'agent seul, sans outil spec-driven</td><td class="l">même consigne, même modèle</td><td>—</td></tr>
     </table>
     <p class="legende reveal d4">tests cachés : 127 d'interface + 42 d'API, écrits avant le premier essai · PIT : part des bugs injectés que les tests de l'agent attrapent · spec-driven/PROTOCOLE.md, configs/versions.md · dépôt de bancs à publier</p>
   </div>
-  <aside class="notes">[14:15-15:45] Transition : troisième famille : changer la façon de travailler de l'agent. C'est quoi, une méthode : une façon de travailler pour agent de code, livrée en skills et en commandes ; Agent Skills, par exemple, est le paquet de skills d'Addy Osmani, qui fait passer l'agent par spec, plan, construction, tests, revue et livraison. C'est quoi, le banc : la même appli, Lectern, un outil de suivi de soumissions à des conférences, 26 récits, codée par l'agent seul et par 8 méthodes, 3 fois chacun, avec Opus 5.5, même consigne mot pour mot, versions figées le 03/12/2026. Critère 2, la qualité : 169 tests cachés, 127 d'interface avec Playwright et 42 d'API, écrits avant le premier essai, que l'agent ne voit pas ; plus PIT, le score de mutation, qui dit si les tests écrits par l'agent attrapent des bugs qu'on injecte. Critère 1 : la vraie facture recalculée message par message, comme à la diapo 4. 9 bras de 3 essais, plus 3 essais d'une variante pilotée d'Agent Skills : 30 essais, 610,47 $ au total. Sources : benchmarks, branche bench-spec-driven, spec-driven/PROTOCOLE.md, configs/versions.md, resultats/classement-phase-2.json. Le dépôt de bancs n'est pas encore public.</aside>
+  <aside class="notes">[15:15-16:15] Transition : on sait comment ils travaillent ; que coûtent-ils ? C'est quoi, le banc : la même appli, Lectern, un outil de suivi de soumissions à des conférences, 26 récits, codée par l'agent seul et par 8 méthodes, 3 fois chacun, avec Opus 5.5, même consigne mot pour mot, versions figées le 03/12/2026. Critère 2, la qualité : 169 tests cachés, 127 d'interface avec Playwright et 42 d'API, écrits avant le premier essai, que l'agent ne voit pas ; plus PIT, le score de mutation, qui dit si les tests écrits par l'agent attrapent des bugs qu'on injecte. Critère 1 : la vraie facture recalculée message par message, comme à la diapo 4. 9 bras de 3 essais, plus 3 essais d'une variante pilotée d'Agent Skills : 30 essais, 610,47 $ au total. Sources : benchmarks, branche bench-spec-driven, spec-driven/PROTOCOLE.md, configs/versions.md, resultats/classement-phase-2.json. Le dépôt de bancs n'est pas encore public.</aside>
 </section>
 
 <section class="slide tool">
   <div class="frame">
-    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LES MÉTHODES, LE RÉSULTAT</div>
-    <h2 class="reveal d2">Dans mon banc, à qualité égale, aucune méthode ne coûte moins que l'agent seul</h2>
+    <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LES OUTILS SPEC-DRIVEN, LE RÉSULTAT</div>
+    <h2 class="reveal d2">Dans mon banc, aucun outil spec-driven ne prouve une baisse de la facture ; un autre banc voit un gain de qualité</h2>
     <div class="fil reveal d3">
       <div><i>contexte</i>critère 2 : les tests cachés ; critère 3 : un écart au-delà du bruit</div>
-      <div><i>attendu</i>une méthode moins chère que l'agent seul, sans perdre de tests</div>
+      <div><i>attendu</i>un outil moins cher que l'agent seul, sans perdre de tests</div>
       <div><i>ce que j'ai fait</i>coût moyen, écart type, t de Welch contre le témoin <span class="b cr">créé</span></div>
       <div><i>résultat</i>les moins chères perdent 19 à 24 tests ; les meilleures coûtent plus</div>
     </div>
@@ -309,20 +350,20 @@ Spec Kit                     23.80  6.20   1.43  1.73    107
 BMAD                         24.30  7.79   1.46  1.55     98
 <span class="r">Superpowers                  26.10  2.12   1.57  3.96     87</span></div>
       <div>
-        <p class="def reveal d4" style="margin-top:20px;font-size:26px">GSD et OpenSpec coûtent autant que l'agent seul, mais ratent 19 et 24 tests de plus : ils ne comptent pas.</p>
-        <p class="def reveal d4" style="font-size:26px">Agent Skills garde la qualité de l'agent seul, pour 1,43 fois le prix ; avec 3 essais (t = 1,67), ce surcoût n'est pas prouvé.</p>
+        <p class="def reveal d4" style="margin-top:20px;font-size:26px">OpenSpec et GSD coûtent autant que l'agent seul, mais ratent 19 et 24 tests de plus. Agent Skills garde la qualité, pour 1,43 fois le prix, surcoût non prouvé (t = 1,67).</p>
+        <p class="def reveal d4" style="font-size:26px"><b>Un autre banc dit mieux :</b> 50 tickets Python, OpenSpec 42 acceptés contre 36 sans spec, à 2,71 $ contre 2,43 $ par ticket accepté.</p>
       </div>
     </div>
-    <div class="verdict non reveal d4">Verdict : une méthode ne baisse pas la facture. Choisissez-la pour la qualité ; dans ce banc provisoire, Agent Skills en premier.</div>
-    <p class="legende reveal d4">sortie réelle du 21/12/2026 · welch.py : 10 lignes écrites pour cette diapo, à ajouter au dépôt du banc · OpenSPDD et OpenSpec + Superpowers (coût du témoin, 97 et 93 tests) non affichés · classement provisoire</p>
+    <div class="verdict non reveal d4">Verdict : aucune baisse prouvée. Avec 3 essais, je ne vois que les écarts de 46 à 69 %. Choisissez pour la qualité.</div>
+    <p class="legende reveal d4">sortie réelle du 21/12/2026 · welch.py : 10 lignes écrites pour cette diapo, à ajouter au dépôt du banc · OpenSPDD et OpenSpec + Superpowers (coût du témoin, 97 et 93 tests) non affichés · classement provisoire · Uvik, 13/12/2026, société de services, Sonnet 5</p>
   </div>
-  <aside class="notes">[15:45-18:00] Transition : même appli, mêmes tests cachés : que dit la facture ? Contexte : critère 2, les tests cachés ; critère 3, un écart qui dépasse le bruit. Attendu : une méthode moins chère que l'agent seul sans perdre de tests. Fait : coût moyen des 3 essais, écart type, et t de Welch contre le témoin, par un script de dix lignes sur classement-phase-2.json (welch.py, écrit pour cette diapo, pas encore dans le dépôt du banc) ; OpenSPDD et OpenSpec + Superpowers, au coût du témoin et à 97 et 93 tests, sont retirés de l'affichage. Résultat. Les moins chères, OpenSpec 15,25 $ et GSD 15,65 $, coûtent comme l'agent seul, 16,65 $ (écart dans le bruit), mais passent 90 et 85 tests contre 109 : selon le critère 2, elles ne comptent pas. Les meilleures aux tests, Agent Skills 108 et Spec Kit 107, gardent la qualité de l'agent seul et coûtent 1,43 fois plus ; t de 1,67 et 1,73 : avec 3 essais, un t d'environ 3 est nécessaire au seuil de 5 % ; ce surcoût n'est donc pas prouvé. Seul Superpowers sort du bruit : 1,57 fois l'agent seul, t de 3,96, et 87 tests. Réserve : je compare plusieurs méthodes au même témoin ; avec une correction pour ces comparaisons multiples, même cet écart demanderait plus d'essais. Verdict : une méthode ne baisse pas la facture. Si vous en voulez une pour la qualité (ses tests, son score de mutation, 56 % contre 46 % pour l'agent seul), Agent Skills est celle à essayer en premier dans ce banc, au prix d'environ 1,4 fois, à confirmer par le classement guidé. Limites : un seul modèle, une seule appli, 3 essais.</aside>
+  <aside class="notes">[16:15-18:00] Transition : même appli, mêmes tests cachés : que dit la facture ? Contexte : critère 2, les tests cachés ; critère 3, un écart qui dépasse le bruit. Attendu : une méthode moins chère que l'agent seul sans perdre de tests. Fait : coût moyen des 3 essais, écart type, et t de Welch contre le témoin, par un script de dix lignes sur classement-phase-2.json (welch.py, écrit pour cette diapo, pas encore dans le dépôt du banc) ; OpenSPDD et OpenSpec + Superpowers, au coût du témoin et à 97 et 93 tests, sont retirés de l'affichage. Résultat. Les moins chères, OpenSpec 15,25 $ et GSD 15,65 $, coûtent comme l'agent seul, 16,65 $ (écart dans le bruit), mais passent 90 et 85 tests contre 109 : selon le critère 2, elles ne comptent pas. Les meilleures aux tests, Agent Skills 108 et Spec Kit 107, gardent la qualité de l'agent seul et coûtent 1,43 fois plus ; t de 1,67 et 1,73 : avec 3 essais, un t d'environ 3 est nécessaire au seuil de 5 % ; ce surcoût n'est donc pas prouvé. Seul Superpowers sort du bruit : 1,57 fois l'agent seul, t de 3,96, et 87 tests. Réserve : je compare plusieurs méthodes au même témoin ; avec une correction pour ces comparaisons multiples, même cet écart demanderait plus d'essais. Autre banc, Uvik, exécuté le 15/10/2026, 50 tickets Python, Sonnet 5, relecture à l'aveugle : OpenSpec 42 tickets acceptés, Kiro et BMAD 41, Spec Kit 40, sans spec 36, avec une marge de plus ou moins 10 points ; par ticket accepté, 2,43 $ sans spec, 2,35 $ avec Kiro, 2,71 $ avec OpenSpec, 3,33 $ avec Spec Kit, 4,23 $ avec BMAD ; et deux fois moins de défauts en relecture, 0,46 contre 0,86. Le gain apparaît sur les fonctionnalités, pas sur les corrections de bugs. Agent Skills n'y est pas. Cela ne contredit pas forcément mon banc : le langage, le modèle et la taille des tâches changent. Verdict : aucune baisse de facture prouvée. Si vous en voulez un pour la qualité (ses tests, son score de mutation, 56 % contre 46 % pour l'agent seul), Agent Skills est celle à essayer en premier dans ce banc, au prix d'environ 1,4 fois, à confirmer par le classement guidé. Limites : un seul modèle, une seule appli, 3 essais.</aside>
 </section>
 
 <section class="slide tool">
   <div class="frame">
     <div class="kicker reveal d1"><span class="tag">1 · LE POSTE</span> LEARNINGS.md ET IMPOSSIBLE.md, NE PAS REFAIRE</div>
-    <h2 class="reveal d2">Refaire une erreur, c'est repayer ses tours : deux fichiers gardent les leçons et les échecs ; leur gain reste à mesurer</h2>
+    <h2 class="reveal d2">Refaire une erreur, c'est repayer ses tours : deux fichiers gardent les leçons et les échecs ; leur gain reste à mesurer</h2>
     <div class="duo" style="margin-top:26px">
       <div>
 <pre class="code xs reveal d3"><span class="c"># CLAUDE.md</span>
@@ -354,12 +395,12 @@ Cause : <span class="v">demande floue</span>, critères non écrits avant</div>
 <section class="slide tool">
   <div class="frame">
     <div class="kicker reveal d1"><span class="tag">2 · LE SERVEUR MCP</span> LE CATALOGUE</div>
-    <h2 class="reveal d2">Votre serveur MCP ne paie aucun token : sans chargement différé, l'agent du client relit vos outils à chaque requête</h2>
+    <h2 class="reveal d2">Votre serveur MCP ne paie aucun token : sans chargement différé, l'agent du client relit vos outils à chaque requête</h2>
     <div class="fil reveal d3">
       <div><i>contexte</i>nom, paramètres et description de chaque outil partent avec chaque requête</div>
       <div><i>attendu</i>connaître le coût d'un catalogue avant de l'allonger</div>
       <div><i>ce que j'ai fait</i>montré le catalogue au vrai modèle, sans exécuter l'outil (test R6), et chiffré l'appel (R12) <span class="b cr">créé</span></div>
-      <div><i>résultat</i>761 tokens d'entrée par appel avec Haiku ; 0,000209 $ pour un appel de 266 tokens en sortie</div>
+      <div><i>résultat</i>761 tokens d'entrée par appel avec Haiku ; 0,000209 $ pour un appel de 266 tokens en sortie</div>
     </div>
     <div class="term xs reveal d3"><span class="m"># ToolChoiceTest (R6), catalogue v1 (search_match, refund_ticket, exchange_ticket), claude-haiku-5-5</span>
 calls=[ToolCall[name=refund_ticket,
@@ -451,7 +492,7 @@ record MatchPage(List&lt;MatchSummary&gt; items,
 <section class="slide tool">
   <div class="frame">
     <div class="kicker reveal d1"><span class="tag red">DÉMO 2</span> <span class="tag">3 · L'AGENT LIVRÉ</span> LE CACHE DE PROMPT</div>
-    <h2 class="reveal d2">Avec Claude, Spring AI démarre sans cache de prompt : l'activer ramène 20 tours à 23 % du coût</h2>
+    <h2 class="reveal d2">Avec Claude, Spring AI démarre sans cache de prompt : l'activer ramène 20 tours à 23 % du coût</h2>
     <div class="fil reveal d3">
       <div><i>contexte</i>avec Anthropic, la stratégie vaut <code>NONE</code> : le début du prompt est payé plein tarif à chaque tour</div>
       <div><i>attendu</i>un début de prompt relu en cache, à 10 % du prix</div>
@@ -484,7 +525,7 @@ ch-true-1   CONVERSATION_HISTORY  0.0166 $   <span class="v">0.213</span>
 <section class="slide tool">
   <div class="frame">
     <div class="kicker reveal d1"><span class="tag">3 · L'AGENT LIVRÉ</span> LE COMPTEUR</div>
-    <h2 class="reveal d2">Le compteur de Spring AI inclut le cache : multiplié par le prix d'entrée, il donne une facture 4,3 fois trop haute</h2>
+    <h2 class="reveal d2">Le compteur de Spring AI inclut le cache : multiplié par le prix d'entrée, il donne une facture 4,3 fois trop haute</h2>
     <div class="fil reveal d3">
       <div><i>contexte</i>le cache est activé ; je veux suivre la facture dans mon tableau de bord</div>
       <div><i>attendu</i><code>getPromptTokens()</code> × prix d'entrée = la facture</div>
@@ -541,16 +582,16 @@ double realCost(CallUsage u) {
 <section class="slide tool">
   <div class="frame">
     <div class="kicker reveal d1"><span class="tag red">À PHOTOGRAPHIER</span> LA LISTE DE CONTRÔLE</div>
-    <h2 class="reveal d2">La liste de contrôle, endroit par endroit : ce qui baisse, ce qui ne baisse pas, ce qui reste à mesurer</h2>
+    <h2 class="reveal d2">La liste de contrôle, endroit par endroit : ce qui baisse, ce qui n'est pas prouvé, ce qui reste à mesurer</h2>
     <table class="toolbox reveal d3" style="font-size:25px;margin-top:26px">
-      <tr><th style="width:270px">où</th><th class="green">baisse, mesuré</th><th class="red">ne baisse pas, mesuré</th><th>à mesurer d'ici avril</th></tr>
-      <tr><td>1 · le poste</td><td>—</td><td>shunt : 0 délégation sur 30 essais<br>8 méthodes : aucune moins chère à qualité égale</td><td>désinstaller plugins et outils · Headroom, à tâche égale · LEARNINGS.md et IMPOSSIBLE.md</td></tr>
+      <tr><th style="width:270px">où</th><th class="green">baisse, mesuré</th><th class="red">pas de baisse prouvée, ou piège</th><th>à mesurer d'ici avril</th></tr>
+      <tr><td>1 · le poste</td><td>—</td><td>shunt : 0 délégation sur 30 essais<br>8 outils spec-driven, dont Agent Skills : 3 essais chacun</td><td>désinstaller plugins et outils · shunt sur des lectures entières · Headroom, à tâche égale · LEARNINGS.md et IMPOSSIBLE.md</td></tr>
       <tr><td>2 · le serveur MCP</td><td>—</td><td>changer une description sans test : 91 % → 0 % de bons choix</td><td>moins d'outils · chargement différé · réponses paginées</td></tr>
       <tr><td>3 · l'agent livré</td><td><b>cache de prompt : 23 % du coût</b> sur 20 tours<br><code>cacheToolResults(true)</code> : 21 %</td><td>suivre <code>getPromptTokens()</code> : 4,3 fois trop haut</td><td>trier les <code>@Tool</code> par nom</td></tr>
     </table>
-    <p class="def reveal d4" style="font-size:32px;margin-top:40px">Dans mes mesures, une seule recette baisse la facture : le cache. Pour les autres, mesurez chez vous avant de les garder.</p>
+    <p class="def reveal d4" style="font-size:32px;margin-top:40px">Dans mes mesures, une seule recette baisse la facture : le cache. Pour les autres, mesurez chez vous avant de les garder.</p>
   </div>
-  <aside class="notes">[35:30-37:30] Transition depuis l'ordre des outils : trois endroits, une photo. Je lis les colonnes. Ce qui baisse, mesuré : le cache de prompt de Spring AI, 23 % du coût sur 20 tours, 21 % avec cacheToolResults à true. Ce qui ne baisse pas, mesuré : shunt, qui n'a jamais délégué sur ces questions ; les 8 méthodes, dont aucune n'est moins chère à qualité égale. Deux pièges : changer une description sans test, et suivre la facture avec getPromptTokens(). Ce qui reste à mesurer d'ici avril, avec un protocole commité avant : désinstaller, Headroom à tâche égale, les fichiers de leçons, le serveur MCP sobre, le tri des outils. Si une mesure me contredit, je le dirai.</aside>
+  <aside class="notes">[35:30-37:30] Transition depuis l'ordre des outils : trois endroits, une photo. Je lis les colonnes. Ce qui baisse, mesuré : le cache de prompt de Spring AI, 23 % du coût sur 20 tours, 21 % avec cacheToolResults à true. Ce qui n'a pas prouvé de baisse : shunt, qui n'a jamais délégué sur ces questions, et peut payer si votre agent lit des fichiers entiers ; les 8 outils spec-driven, dont Agent Skills, à choisir pour la qualité. Deux pièges : changer une description sans test, et suivre la facture avec getPromptTokens(). Ce qui reste à mesurer d'ici avril, avec un protocole commité avant : désinstaller, Headroom à tâche égale, les fichiers de leçons, le serveur MCP sobre, le tri des outils. Si une mesure me contredit, je le dirai.</aside>
 </section>
 
 <section class="slide close">
